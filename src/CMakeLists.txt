@@ -3,6 +3,25 @@ file(
     ${CMAKE_CURRENT_SOURCE_DIR}/*.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/*.c
 )
+
+set(
+    DEFINITIONS
+    GIT_HASH="${GIT_HASH}"
+    BUILD_DATE="${BUILD_DATE}"
+    SDK_VERSION="${SDK_VERSION}"
+)
+
+set(
+    DEPENDS
+    deps::spdlog
+    pthread
+)
+
+set(
+    INCLUDES
+    ${TOP}/include
+)
+
 ########### Shared Library ###########
 add_library(
     ${PROJECT_NAME}_shared SHARED
@@ -10,7 +29,7 @@ add_library(
 )
 target_include_directories(
     ${PROJECT_NAME}_shared PRIVATE
-    ${TOP}/include
+    ${INCLUDES}
 )
 set_target_properties(
     ${PROJECT_NAME}_shared PROPERTIES
@@ -25,15 +44,11 @@ target_compile_options(
 )
 target_compile_definitions(
     ${PROJECT_NAME}_shared PRIVATE
-    GIT_HASH="${GIT_HASH}"
-    BUILD_DATE="${BUILD_DATE}"
-    APP_VERSION="${APP_VERSION}"
-    APP_NAME="${APP_NAME}"
+    ${DEFINITIONS}
 )
 target_link_libraries(
     ${PROJECT_NAME}_shared PRIVATE
-    deps::spdlog
-    pthread
+    ${DEPENDS}
 )
 ########### Static Library ###########
 add_library(
@@ -42,7 +57,7 @@ add_library(
 )
 target_include_directories(
     ${PROJECT_NAME}_static PUBLIC
-    ${TOP}/include
+    ${INCLUDES}
 )
 set_target_properties(
     ${PROJECT_NAME}_static PROPERTIES
@@ -55,13 +70,9 @@ target_compile_options(
 )
 target_link_libraries(
     ${PROJECT_NAME}_static PUBLIC
-    deps::spdlog
-    pthread
+    ${DEPENDS}
 )
 target_compile_definitions(
     ${PROJECT_NAME}_static PUBLIC
-    GIT_HASH="${GIT_HASH}"
-    BUILD_DATE="${BUILD_DATE}"
-    APP_VERSION="${APP_VERSION}"
-    APP_NAME="${APP_NAME}"
+    ${DEFINITIONS}
 )

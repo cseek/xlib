@@ -1,15 +1,9 @@
 #!/bin/bash
 ###
- # @Author: aurson jassimxiong@gmail.com
- # @Date: 2025-09-14 14:58:23
- # @LastEditors: aurson jassimxiong@gmail.com
- # @LastEditTime: 2025-09-18 15:19:36
- # @Description: 
- # Copyright (c) 2025 by Aurson, All Rights Reserved. 
- # @Author: aurson jassimxiong@gmail.com
+ # @Author: 熊昱卿(Aurson) jassimxiong@gmail.com
  # @Date: 2025-09-14 17:33:37
- # @LastEditors: aurson jassimxiong@gmail.com
- # @LastEditTime: 2025-09-18 15:16:46
+ # @LastEditors: 熊昱卿(Aurson) jassimxiong@gmail.com
+ # @LastEditTime: 2026-04-18 17:42:08
  # @Description:
  # Copyright (c) 2025 by Aurson, All Rights Reserved.
  # Licensed under the Apache License, Version 2.0 (the "License");

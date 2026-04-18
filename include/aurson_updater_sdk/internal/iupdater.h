@@ -1,8 +1,8 @@
 /*
- * @Author: aurson jassimxiong@gmail.com
+ * @Author: 熊昱卿(Aurson) jassimxiong@gmail.com
  * @Date: 2025-09-14 17:33:37
- * @LastEditors: aurson jassimxiong@gmail.com
- * @LastEditTime: 2025-09-19 15:09:21
+ * @LastEditors: 熊昱卿(Aurson) jassimxiong@gmail.com
+ * @LastEditTime: 2026-04-18 17:40:51
  * @Description:
  * Copyright (c) 2025 by Aurson, All Rights Reserved.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,15 +17,19 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#ifndef __LIDAR_H__
-#define __LIDAR_H__
+#ifndef IUPDATER_H
+#define IUPDATER_H
 
-#include "module.h"
+#include "aurson_updater_sdk/aurson_updater_sdk_api.h"
+namespace Aurson {
+class IUpdater {
+public:
+    virtual ~IUpdater()                      = default;
+    virtual bool Init()                      = 0;
+    virtual bool GetModuleInfo()             = 0;
+    virtual bool Update(const char *package) = 0;
+    virtual bool Deinit()                    = 0;
+};
+}  // namespace Aurson
 
-namespace Xlib {
-    class Lidar : public Module {
-    public:
-        Lidar() {}
-    };
-} // namespace Xlib
-#endif // __LIDAR_H__
+#endif  // IUPDATER_H

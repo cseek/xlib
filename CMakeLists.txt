@@ -2,11 +2,10 @@ cmake_minimum_required(VERSION 3.10)
 string(TIMESTAMP BUILD_DATE "%Y%m%d")
 set(TOP ${CMAKE_CURRENT_SOURCE_DIR})
 ########## Project Configuration ##########
-set(APP_NAME xlib)
-set(APP_VERSION 1.0.0)
-set(PKG_NAME "${APP_NAME}-${APP_VERSION}-${BUILD_DATE}-${CMAKE_BUILD_TYPE}")
+set(SDK_VERSION "0.1.0")
+set(PKG_NAME "${PROJECT}.${PLATFORM}-${SDK_VERSION}-${BUILD_DATE}-${CMAKE_BUILD_TYPE}")
 ###########################################
-project(${APP_NAME} LANGUAGES C CXX VERSION "${APP_VERSION}")
+project("aurson_updater_sdk" LANGUAGES C CXX VERSION "${SDK_VERSION}")
 option(ENABLE_CPPCHECK "Enable static analysis with Cppcheck." OFF)
 include(${TOP}/cmake/StaticAnalyzer.cmake)
 include(${TOP}/cmake/GitHash.cmake)
@@ -32,7 +31,7 @@ install(
     DESTINATION ${PKG_NAME}/include
     FILES_MATCHING
     PATTERN "*.h"
-    PATTERN "core" EXCLUDE
+    PATTERN "internal" EXCLUDE
 )
 install(
     DIRECTORY ${TOP}/example

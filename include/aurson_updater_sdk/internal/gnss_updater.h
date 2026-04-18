@@ -1,8 +1,8 @@
 /*
- * @Author: aurson jassimxiong@gmail.com
+ * @Author: 熊昱卿(Aurson) jassimxiong@gmail.com
  * @Date: 2025-09-14 17:33:37
- * @LastEditors: aurson jassimxiong@gmail.com
- * @LastEditTime: 2025-09-19 15:40:19
+ * @LastEditors: 熊昱卿(Aurson) jassimxiong@gmail.com
+ * @LastEditTime: 2026-04-18 17:40:46
  * @Description:
  * Copyright (c) 2025 by Aurson, All Rights Reserved.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,19 +17,29 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#ifndef __UPDATER_FACTORY_H__
-#define __UPDATER_FACTORY_H__
+#ifndef GNSS_UPDATER_H
+#define GNSS_UPDATER_H
 
-#include "updater.h"
+#include "iupdater.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif // __cplusplus
+namespace Aurson {
+class GnssUpdater : public IUpdater {
+public:
+    GnssUpdater()           = default;
+    ~GnssUpdater() override = default;
+    bool Init() override {
+        return true;
+    }
+    bool GetModuleInfo() override {
+        return true;
+    }
+    bool Update(const char *package) override {
+        return true;
+    }
+    bool Deinit() override {
+        return true;
+    }
+};
+}  // namespace Aurson
 
-XLIB_API Updater *updater_create(ModuleType module_type);
-XLIB_API void updater_destroy(Updater *updater);
-
-#ifdef __cplusplus
-}
-#endif // __cplusplus
-#endif // __UPDATER_FACTORY_H__
+#endif  // GNSS_UPDATER_H

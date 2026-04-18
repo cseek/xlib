@@ -1,8 +1,8 @@
 /*
- * @Author: aurson jassimxiong@gmail.com
+ * @Author: 熊昱卿(Aurson) jassimxiong@gmail.com
  * @Date: 2025-09-14 17:33:37
- * @LastEditors: aurson jassimxiong@gmail.com
- * @LastEditTime: 2025-09-19 15:55:27
+ * @LastEditors: 熊昱卿(Aurson) jassimxiong@gmail.com
+ * @LastEditTime: 2026-04-18 17:40:13
  * @Description:
  * Copyright (c) 2025 by Aurson, All Rights Reserved.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,22 +17,35 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#include "xlib/updater_factory.h"
+#include "aurson_updater_sdk/aurson_updater_sdk_api.h"
 #include <stdio.h>
 
-void progress_callback(float progress) {}
+void ProgressCallback(float progress) {
+}
 
 int main() {
-    ModuleInfo info;
-    Updater *updater = NULL;
-
-    updater = updater_create(MODULE_TYPE_CAMERA);
-    updater->init(updater, progress_callback);
-    updater->get_module_info(updater, &info);
-    updater->update(updater, "/tmp/package/example.zip");
-    updater->deinit(updater);
-    updater_destroy(updater);
-    updater = NULL;
+    AURSON_UPDATER_SDK_ModuleInfo module_info = {0};
+    AURSON_UPDATER_SDK_SdkInfo    sdk_info    = {0};
+    AURSON_UPDATER_SDK_Updater   *updater     = NULL;
+    AURSON_UPDATER_SDK_Callback   callback    = {
+             .ProgressCallback = ProgressCallback,
+             .LogCallback      = NULL,
+             .CodeCallback     = NULL,
+    };
+    // Create updater
+    updater = AURSON_UPDATER_SDK_CreateUpdater(AURSON_UPDATER_SDK_MODULE_TYPE_CAMERA);
+    // Initialize updater
+    updater->Init(updater, &callback);
+    updater->GetSdkInfo(updater, &sdk_info);
+    updater->GetModuleInfo(updater, &module_info);
+    printf("SDK Version   : %s\n", sdk_info.version);
+    printf("SDK Build Date: %s\n", sdk_info.build_date);
+    printf("SDK Git Hash  : %s\n", sdk_info.git_hash);
+    printf("Module Version: %s\n", module_info.version);
+    printf("Module SN     : %s\n", module_info.sn);
+    updater->Update(updater, "/tmp/package/example.zip");
+    updater->Deinit(updater);
+    AURSON_UPDATER_SDK_DestroyUpdater(&updater);
 
     return 0;
 }
