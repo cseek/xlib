@@ -2,7 +2,7 @@
  * @Author: 熊昱卿(Aurson) jassimxiong@gmail.com
  * @Date: 2025-09-14 17:33:37
  * @LastEditors: 熊昱卿(Aurson) jassimxiong@gmail.com
- * @LastEditTime: 2026-04-18 17:40:13
+ * @LastEditTime: 2026-04-19 23:49:27
  * @Description:
  * Copyright (c) 2025 by Aurson, All Rights Reserved.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,7 +20,16 @@
 #include "aurson_updater_sdk/aurson_updater_sdk_api.h"
 #include <stdio.h>
 
-void ProgressCallback(float progress) {
+static void ProgressCallback(float progress) {
+    printf("[PROGRESS]: %.2f%%\n", progress * 100);
+}
+
+static void LogCallback(AURSON_UPDATER_SDK_LOG_LEVEL level, const char *message) {
+    printf("[LEVEL][%d]: %s\n", level, message);
+}
+
+static void CodeCallback(AURSON_UPDATER_SDK_ErrCode code, const char *message) {
+    printf("[CODE][%d]: %s\n", code, message);
 }
 
 int main() {
@@ -29,12 +38,10 @@ int main() {
     AURSON_UPDATER_SDK_Updater   *updater     = NULL;
     AURSON_UPDATER_SDK_Callback   callback    = {
              .ProgressCallback = ProgressCallback,
-             .LogCallback      = NULL,
-             .CodeCallback     = NULL,
+             .LogCallback      = LogCallback,
+             .CodeCallback     = CodeCallback,
     };
-    // Create updater
     updater = AURSON_UPDATER_SDK_CreateUpdater(AURSON_UPDATER_SDK_MODULE_TYPE_CAMERA);
-    // Initialize updater
     updater->Init(updater, &callback);
     updater->GetSdkInfo(updater, &sdk_info);
     updater->GetModuleInfo(updater, &module_info);

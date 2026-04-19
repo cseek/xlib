@@ -2,7 +2,7 @@
  * @Author: 熊昱卿(Aurson) jassimxiong@gmail.com
  * @Date: 2025-09-14 17:33:37
  * @LastEditors: 熊昱卿(Aurson) jassimxiong@gmail.com
- * @LastEditTime: 2026-04-18 17:40:56
+ * @LastEditTime: 2026-04-19 23:45:32
  * @Description:
  * Copyright (c) 2025 by Aurson, All Rights Reserved.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -21,6 +21,7 @@
 #define LIDAR_UPDATER_H
 
 #include "iupdater.h"
+#include "macro.h"
 
 namespace Aurson {
 class LidarUpdater : public IUpdater {
@@ -30,7 +31,9 @@ public:
     bool Init() override {
         return true;
     }
-    bool GetModuleInfo() override {
+    bool GetModuleInfo(AURSON_UPDATER_SDK_ModuleInfo *module_info) override {
+        SAFE_MEMCPY(module_info->version, "0.2.0");
+        SAFE_MEMCPY(module_info->sn, "LIDAR123456789");
         return true;
     }
     bool Update(const char *package) override {

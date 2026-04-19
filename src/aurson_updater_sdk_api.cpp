@@ -2,7 +2,7 @@
  * @Author: 熊昱卿(Aurson) jassimxiong@gmail.com
  * @Date: 2025-09-14 17:33:37
  * @LastEditors: 熊昱卿(Aurson) jassimxiong@gmail.com
- * @LastEditTime: 2026-04-18 17:40:30
+ * @LastEditTime: 2026-04-19 23:47:19
  * @Description:
  * Copyright (c) 2025 by Aurson, All Rights Reserved.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -51,10 +51,10 @@ static bool GetSdkInfo(AURSON_UPDATER_SDK_Updater *self, AURSON_UPDATER_SDK_SdkI
     return true;
 }
 
-static bool GetModuleInfo(AURSON_UPDATER_SDK_Updater *self, AURSON_UPDATER_SDK_ModuleInfo *_module_info) {
+static bool GetModuleInfo(AURSON_UPDATER_SDK_Updater *self, AURSON_UPDATER_SDK_ModuleInfo *module_info) {
     CHECK_TRUE(self, AURSON_UPDATER_SDK_ERRCODE_POINTER_NULL);
     CHECK_TRUE(self->_private, AURSON_UPDATER_SDK_ERRCODE_POINTER_NULL);
-    return static_cast<Aurson::IUpdater *>(self->_private)->GetModuleInfo();
+    return static_cast<Aurson::IUpdater *>(self->_private)->GetModuleInfo(module_info);
 }
 
 static bool Update(AURSON_UPDATER_SDK_Updater *self, const char *package) {
