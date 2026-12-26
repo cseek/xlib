@@ -2,7 +2,7 @@
  * @Author: 熊昱卿(Aurson) jassimxiong@gmail.com
  * @Date: 2025-09-14 17:33:37
  * @LastEditors: 熊昱卿(Aurson) jassimxiong@gmail.com
- * @LastEditTime: 2026-12-26 12:55:16
+ * @LastEditTime: 2026-12-26 18:59:50
  * @Description:
  * Copyright (c) 2025 by Aurson, All Rights Reserved.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -28,9 +28,9 @@ public:
     virtual ~IUpdater() = default;
 
     /// @brief Initializes the updater
-    /// @param void
+    /// @param config A reference to the AursonUpdaterSdkConfig structure containing the configuration for the updater
     /// @return true if initialization is successful, false otherwise
-    virtual bool init() = 0;
+    virtual bool init(const AursonUpdaterSdkConfig &config) = 0;
 
     /// @brief Gets the module information
     /// @param module_info A pointer to the AursonUpdaterSdkModuleInfo structure where the module information will be stored

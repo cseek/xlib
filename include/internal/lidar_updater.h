@@ -2,7 +2,7 @@
  * @Author: 熊昱卿(Aurson) jassimxiong@gmail.com
  * @Date: 2025-09-14 17:33:37
  * @LastEditors: 熊昱卿(Aurson) jassimxiong@gmail.com
- * @LastEditTime: 2026-12-26 12:55:23
+ * @LastEditTime: 2026-12-26 19:00:46
  * @Description:
  * Copyright (c) 2025 by Aurson, All Rights Reserved.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -28,7 +28,8 @@ class LidarUpdater : public IUpdater {
 public:
     LidarUpdater()           = default;
     ~LidarUpdater() override = default;
-    bool init() override {
+    bool init(const AursonUpdaterSdkConfig &config) override {
+        _config = config;
         return true;
     }
     bool get_module_info(AursonUpdaterSdkModuleInfo *module_info) override {
@@ -45,6 +46,9 @@ public:
     bool deinit() override {
         return true;
     }
+
+private:
+    AursonUpdaterSdkConfig _config;
 };
 }  // namespace aurson_sdk
 

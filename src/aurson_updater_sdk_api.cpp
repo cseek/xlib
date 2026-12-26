@@ -2,7 +2,7 @@
  * @Author: 熊昱卿(Aurson) jassimxiong@gmail.com
  * @Date: 2025-09-14 17:33:37
  * @LastEditors: 熊昱卿(Aurson) jassimxiong@gmail.com
- * @LastEditTime: 2026-12-26 16:34:06
+ * @LastEditTime: 2026-12-26 19:07:41
  * @Description:
  * Copyright (c) 2025 by Aurson, All Rights Reserved.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -29,8 +29,9 @@
 namespace {
 bool init(AursonUpdaterSdkUpdater *self, AursonUpdaterSdkConfig *config) {
     RETURN_VALUE_IF_FALSE(self, false);
+    RETURN_VALUE_IF_FALSE(config, false);
     RETURN_VALUE_IF_FALSE(self->_private, false);
-    return static_cast<aurson_sdk::IUpdater *>(self->_private)->init();
+    return static_cast<aurson_sdk::IUpdater *>(self->_private)->init(*config);
 }
 
 bool get_sdk_info(AursonUpdaterSdkUpdater *self, AursonUpdaterSdkSdkInfo *sdk_info) {

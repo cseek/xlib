@@ -2,7 +2,7 @@
  * @Author: 熊昱卿(Aurson) jassimxiong@gmail.com
  * @Date: 2025-09-14 17:33:37
  * @LastEditors: 熊昱卿(Aurson) jassimxiong@gmail.com
- * @LastEditTime: 2026-12-26 11:31:46
+ * @LastEditTime: 2026-12-26 19:11:01
  * @Description:
  * Copyright (c) 2025 by Aurson, All Rights Reserved.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -38,12 +38,12 @@
 /// @param condition The condition to evaluate.
 /// @param return_value The value to return.
 /// @note Prints an error message to stderr before returning.
-#define RETURN_VALUE_IF_FALSE(condition, return_value)         \
-    do {                                                       \
-        if(!(condition)) {                                     \
-            fprintf(stderr, "Check failed: %s\n", #condition); \
-            return return_value;                               \
-        }                                                      \
+#define RETURN_VALUE_IF_FALSE(condition, return_value)                       \
+    do {                                                                     \
+        if(!(condition)) {                                                   \
+            fprintf(stderr, "Failed: expected %s to be true\n", #condition); \
+            return return_value;                                             \
+        }                                                                    \
     } while(0)
 
 /// @brief Invokes a callback if it is not null.
