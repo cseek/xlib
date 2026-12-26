@@ -2,7 +2,7 @@
  * @Author: 熊昱卿(Aurson) jassimxiong@gmail.com
  * @Date: 2025-09-14 17:33:37
  * @LastEditors: 熊昱卿(Aurson) jassimxiong@gmail.com
- * @LastEditTime: 2026-12-26 19:03:02
+ * @LastEditTime: 2026-12-26 19:33:37
  * @Description:
  * Copyright (c) 2025 by Aurson, All Rights Reserved.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -43,8 +43,8 @@ public:
     void cancel_update() override {
         // Implementation for canceling update
     }
-    bool deinit() override {
-        return true;
+    void deinit() override {
+        // Implementation for deinitializing the updater
     }
 
 private:

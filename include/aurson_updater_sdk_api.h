@@ -2,7 +2,7 @@
  * @Author: 熊昱卿(Aurson) jassimxiong@gmail.com
  * @Date: 2025-09-14 17:33:37
  * @LastEditors: 熊昱卿(Aurson) jassimxiong@gmail.com
- * @LastEditTime: 2026-12-26 16:10:43
+ * @LastEditTime: 2026-12-26 19:31:12
  * @Description:
  * Copyright (c) 2025 by Aurson, All Rights Reserved.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -115,10 +115,14 @@ struct AursonUpdaterSdkUpdater {
     /// @param package A string representing the path to the update package.
     /// @return true on success, false on failure.
     bool (*update)(AursonUpdaterSdkUpdater *self, const char *package);
+    /// @brief Cancels the ongoing update process.
+    /// @param self A pointer to the updater instance.
+    /// @return void
+    void (*cancel_update)(AursonUpdaterSdkUpdater *self);
     /// @brief Deinitializes the updater instance.
     /// @param self A pointer to the updater instance.
-    /// @return true on success, false on failure.
-    bool (*deinit)(AursonUpdaterSdkUpdater *self);
+    /// @return void
+    void (*deinit)(AursonUpdaterSdkUpdater *self);
     /// @brief Private data pointer
     AursonUpdaterSdkPrivate *_private;
 };
