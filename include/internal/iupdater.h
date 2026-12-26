@@ -2,7 +2,7 @@
  * @Author: 熊昱卿(Aurson) jassimxiong@gmail.com
  * @Date: 2025-09-14 17:33:37
  * @LastEditors: 熊昱卿(Aurson) jassimxiong@gmail.com
- * @LastEditTime: 2026-12-26 20:57:31
+ * @LastEditTime: 2026-12-27 00:21:26
  * @Description:
  * Copyright (c) 2025 by Aurson, All Rights Reserved.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,20 +17,32 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#ifndef IUPDATER_H
-#define IUPDATER_H
+#ifndef INTERNAL_IUPDATER_H
+#define INTERNAL_IUPDATER_H
 
 #include "aurson_updater_sdk_api.h"
+#include "internal/logger.h"
+#include <memory>
 
 namespace aurson_sdk {
 class IUpdater {
 public:
+    IUpdater(
+        const std::shared_ptr<Logger>                        &logger,
+        decltype(AursonUpdaterSdkCallback::error_callback)    error_callback,
+        decltype(AursonUpdaterSdkCallback::progress_callback) progress_callback,
+        void                                                 *context = nullptr)
+        : _logger(logger),
+          _error_callback(error_callback),
+          _progress_callback(progress_callback),
+          _context(context) {
+    }
     virtual ~IUpdater() noexcept = default;
 
     /// @brief Initializes the updater
-    /// @param config A reference to the AursonUpdaterSdkConfig structure containing the configuration for the updater
+    /// @param void
     /// @return true if initialization is successful, false otherwise
-    virtual bool init(const AursonUpdaterSdkConfig &config) = 0;
+    virtual bool init() = 0;
 
     /// @brief Gets the module information
     /// @param module_info A pointer to the AursonUpdaterSdkModuleInfo structure where the module information will be stored
@@ -50,8 +62,15 @@ public:
     /// @brief Deinitializes the updater
     /// @param void
     /// @return void
+    /// @note This function must support repeated calls
     virtual void deinit() = 0;
+
+protected:
+    std::shared_ptr<Logger>                               _logger;
+    decltype(AursonUpdaterSdkCallback::error_callback)    _error_callback;
+    decltype(AursonUpdaterSdkCallback::progress_callback) _progress_callback;
+    void                                                 *_context;
 };
 }  // namespace aurson_sdk
 
-#endif  // IUPDATER_H
+#endif  // INTERNAL_IUPDATER_H

@@ -2,7 +2,7 @@
  * @Author: 熊昱卿(Aurson) jassimxiong@gmail.com
  * @Date: 2025-09-14 17:33:37
  * @LastEditors: 熊昱卿(Aurson) jassimxiong@gmail.com
- * @LastEditTime: 2026-12-26 19:31:12
+ * @LastEditTime: 2026-12-26 23:13:05
  * @Description:
  * Copyright (c) 2025 by Aurson, All Rights Reserved.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -21,6 +21,7 @@
 #define AURSON_UPDATER_SDK_API_H
 
 #include <stdint.h>
+#include <stdbool.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -70,25 +71,29 @@ typedef struct {
     /// @brief Callback function for progress updates.
     /// @param progress A float value representing the progress (0.0 to 1.0).
     /// @return void
-    void (*progress_callback)(float progress);
+    void (*progress_callback)(void *context, float progress);
     /// @brief Callback function for logging messages.
     /// @param level The log level of the message.
     /// @param message The log message.
     /// @param message_len The length of the log message.
     /// @return void
-    void (*log_callback)(AursonUpdaterSdkLogLevel level, const char *message, uint32_t message_len);
+    void (*log_callback)(void *context, AursonUpdaterSdkLogLevel level, const char *message, uint32_t message_len);
     /// @brief Callback function for error messages.
     /// @param code The error code.
     /// @param message The error message.
     /// @param message_len The length of the error message.
     /// @return void
-    void (*error_callback)(AursonUpdaterSdkErrCode code, const char *message, uint32_t message_len);
+    void (*error_callback)(void *context, AursonUpdaterSdkErrCode code, const char *message, uint32_t message_len);
+    /// @brief User-defined context pointer for callbacks.
+    /// @note This pointer can be used to pass user-defined data to the callbacks.
+    void *context;
 } AursonUpdaterSdkCallback;
 
 /// SDK configuration for the Aurson Updater SDK.
 typedef struct {
-    AursonUpdaterSdkLogLevel log_level;  ///< Log level for the SDK
-    AursonUpdaterSdkCallback callback;   ///< Callback structure for the SDK
+    AursonUpdaterSdkModuleType module_type;  ///< Type of the module to be updated
+    AursonUpdaterSdkLogLevel   log_level;    ///< Log level for the SDK
+    AursonUpdaterSdkCallback   callback;     ///< Callback structure for the SDK
 } AursonUpdaterSdkConfig;
 
 /// Updater structure for the Aurson Updater SDK.
@@ -97,9 +102,8 @@ typedef struct AursonUpdaterSdkUpdater AursonUpdaterSdkUpdater;
 struct AursonUpdaterSdkUpdater {
     /// @brief Initializes the updater instance.
     /// @param self A pointer to the updater instance.
-    /// @param config A pointer to the SDK configuration.
     /// @return true on success, false on failure.
-    bool (*init)(AursonUpdaterSdkUpdater *self, AursonUpdaterSdkConfig *config);
+    bool (*init)(AursonUpdaterSdkUpdater *self);
     /// @brief Retrieves SDK information.
     /// @param self A pointer to the updater instance.
     /// @param sdk_info A pointer to the structure where SDK information will be stored.
@@ -128,9 +132,9 @@ struct AursonUpdaterSdkUpdater {
 };
 
 /// @brief Creates an updater instance for the specified module type.
-/// @param module_type The type of the module for which to create an updater.
+/// @param config A pointer to the configuration structure for the updater.
 /// @return A pointer to the created updater instance, or NULL on failure.
-AURSON_UPDATER_SDK_API AursonUpdaterSdkUpdater *aurson_updater_sdk_create_updater(AursonUpdaterSdkModuleType module_type);
+AURSON_UPDATER_SDK_API AursonUpdaterSdkUpdater *aurson_updater_sdk_create_updater(const AursonUpdaterSdkConfig *config);
 /// @brief Destroys an updater instance.
 /// @param updater A pointer to the updater instance to destroy.
 /// @return void

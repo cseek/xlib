@@ -2,7 +2,7 @@
  * @Author: 熊昱卿(Aurson) jassimxiong@gmail.com
  * @Date: 2025-09-14 17:33:37
  * @LastEditors: 熊昱卿(Aurson) jassimxiong@gmail.com
- * @LastEditTime: 2026-12-26 20:13:01
+ * @LastEditTime: 2026-12-26 23:18:30
  * @Description:
  * Copyright (c) 2025 by Aurson, All Rights Reserved.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,15 +20,15 @@
 #include "aurson_updater_sdk_api.h"
 #include <stdio.h>
 
-static void progress_callback(float progress) {
+static void progress_callback(void *context, float progress) {
     printf("[PROGRESS]: %.2f%%\n", progress * 100);
 }
 
-static void log_callback(AursonUpdaterSdkLogLevel level, const char *message, uint32_t message_len) {
+static void log_callback(void *context, AursonUpdaterSdkLogLevel level, const char *message, uint32_t message_len) {
     printf("[LEVEL][%d]: %.*s\n", level, message_len, message);
 }
 
-static void error_callback(AursonUpdaterSdkErrCode code, const char *message, uint32_t message_len) {
+static void error_callback(void *context, AursonUpdaterSdkErrCode code, const char *message, uint32_t message_len) {
     printf("[ERROR][%d]: %.*s\n", code, message_len, message);
 }
 
@@ -36,20 +36,21 @@ int main() {
     AursonUpdaterSdkUpdater   *updater     = NULL;
     AursonUpdaterSdkSdkInfo    sdk_info    = {0};
     AursonUpdaterSdkModuleInfo module_info = {0};
-    AursonUpdaterSdkConfig     config      = {
-                 .log_level                  = AursonUpdaterSdkLogLevelDebug,
-                 .callback.progress_callback = progress_callback,
-                 .callback.log_callback      = log_callback,
-                 .callback.error_callback    = error_callback,
-    };
+    AursonUpdaterSdkConfig     config      = {0};
+    config.module_type                     = AursonUpdaterSdkModuleTypeCamera;
+    config.log_level                       = AursonUpdaterSdkLogLevelDebug;
+    config.callback.progress_callback      = progress_callback;
+    config.callback.log_callback           = log_callback;
+    config.callback.error_callback         = error_callback;
+    config.callback.context                = NULL;  /// If you want to pass user-defined data to the callbacks, you can set this pointer to your data
     /// Create an updater instance for the Camera module
-    updater = aurson_updater_sdk_create_updater(AursonUpdaterSdkModuleTypeCamera);
+    updater = aurson_updater_sdk_create_updater(&config);
     if(!updater) {
         fprintf(stderr, "Failed to create updater\n");
         return -1;
     }
-    /// Initialize the updater with the configuration
-    if(!updater->init(updater, &config)) {
+    /// Initialize the updater
+    if(!updater->init(updater)) {
         fprintf(stderr, "Failed to initialize updater\n");
         goto exit;
     }

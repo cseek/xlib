@@ -2,7 +2,7 @@
  * @Author: 熊昱卿(Aurson) jassimxiong@gmail.com
  * @Date: 2025-09-14 17:33:37
  * @LastEditors: 熊昱卿(Aurson) jassimxiong@gmail.com
- * @LastEditTime: 2026-12-26 20:56:58
+ * @LastEditTime: 2026-12-27 00:22:15
  * @Description:
  * Copyright (c) 2025 by Aurson, All Rights Reserved.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -26,10 +26,15 @@
 namespace aurson_sdk {
 class GnssUpdater : public IUpdater {
 public:
-    GnssUpdater()                    = default;
+    GnssUpdater(
+        const std::shared_ptr<Logger>                        &logger,
+        decltype(AursonUpdaterSdkCallback::error_callback)    error_callback,
+        decltype(AursonUpdaterSdkCallback::progress_callback) progress_callback,
+        void                                                 *context = nullptr)
+        : IUpdater(logger, error_callback, progress_callback, context) {
+    }
     ~GnssUpdater() noexcept override = default;
-    bool init(const AursonUpdaterSdkConfig &config) override {
-        _config = config;
+    bool init() override {
         return true;
     }
     bool get_module_info(AursonUpdaterSdkModuleInfo *module_info) override {
@@ -46,9 +51,6 @@ public:
     void deinit() override {
         // Implementation for deinitializing the updater
     }
-
-private:
-    AursonUpdaterSdkConfig _config;
 };
 }  // namespace aurson_sdk
 

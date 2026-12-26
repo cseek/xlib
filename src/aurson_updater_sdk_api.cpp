@@ -2,7 +2,7 @@
  * @Author: 熊昱卿(Aurson) jassimxiong@gmail.com
  * @Date: 2025-09-14 17:33:37
  * @LastEditors: 熊昱卿(Aurson) jassimxiong@gmail.com
- * @LastEditTime: 2026-12-26 22:50:09
+ * @LastEditTime: 2026-12-27 00:27:42
  * @Description:
  * Copyright (c) 2025 by Aurson, All Rights Reserved.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,6 +18,7 @@
  * limitations under the License.
  */
 #include "aurson_updater_sdk_api.h"
+#include "internal/logger.h"
 #include "internal/macro.h"
 #include "internal/string.h"
 #include "internal/memory.h"
@@ -30,12 +31,12 @@
 #include <exception>
 
 namespace {
-bool init(AursonUpdaterSdkUpdater *self, AursonUpdaterSdkConfig *config) {
+using namespace aurson_sdk;
+bool init(AursonUpdaterSdkUpdater *self) {
     RETURN_VALUE_IF_FALSE(self, false);
-    RETURN_VALUE_IF_FALSE(config, false);
     RETURN_VALUE_IF_FALSE(self->_private, false);
     try {
-        return static_cast<aurson_sdk::IUpdater *>(self->_private)->init(*config);
+        return static_cast<IUpdater *>(self->_private)->init();
     } catch(const std::exception &e) {
         std::fprintf(stderr, "Exception occurred in %s: %s\n", __func__, e.what());
         return false;
@@ -49,19 +50,19 @@ bool get_sdk_info(AursonUpdaterSdkUpdater *self, AursonUpdaterSdkSdkInfo *sdk_in
     RETURN_VALUE_IF_FALSE(self, false);
     RETURN_VALUE_IF_FALSE(sdk_info, false);
 #if defined(SDK_VERSION)
-    aurson_sdk::copy_string_truncated(sdk_info->version, SDK_VERSION);
+    copy_string_truncated(sdk_info->version, SDK_VERSION);
 #else
-    aurson_sdk::copy_string_truncated(sdk_info->version, "unknown");
+    copy_string_truncated(sdk_info->version, "unknown");
 #endif
 #if defined(BUILD_DATE)
-    aurson_sdk::copy_string_truncated(sdk_info->build_date, BUILD_DATE);
+    copy_string_truncated(sdk_info->build_date, BUILD_DATE);
 #else
-    aurson_sdk::copy_string_truncated(sdk_info->build_date, "unknown");
+    copy_string_truncated(sdk_info->build_date, "unknown");
 #endif
 #if defined(GIT_HASH)
-    aurson_sdk::copy_string_truncated(sdk_info->git_hash, GIT_HASH);
+    copy_string_truncated(sdk_info->git_hash, GIT_HASH);
 #else
-    aurson_sdk::copy_string_truncated(sdk_info->git_hash, "unknown");
+    copy_string_truncated(sdk_info->git_hash, "unknown");
 #endif
     return true;
 }
@@ -71,7 +72,7 @@ bool get_module_info(AursonUpdaterSdkUpdater *self, AursonUpdaterSdkModuleInfo *
     RETURN_VALUE_IF_FALSE(self->_private, false);
     RETURN_VALUE_IF_FALSE(module_info, false);
     try {
-        return static_cast<aurson_sdk::IUpdater *>(self->_private)->get_module_info(module_info);
+        return static_cast<IUpdater *>(self->_private)->get_module_info(module_info);
     } catch(const std::exception &e) {
         std::fprintf(stderr, "Exception occurred in %s: %s\n", __func__, e.what());
         return false;
@@ -86,7 +87,7 @@ bool update(AursonUpdaterSdkUpdater *self, const char *package) {
     RETURN_VALUE_IF_FALSE(self->_private, false);
     RETURN_VALUE_IF_FALSE(package, false);
     try {
-        return static_cast<aurson_sdk::IUpdater *>(self->_private)->update(package);
+        return static_cast<IUpdater *>(self->_private)->update(package);
     } catch(const std::exception &e) {
         std::fprintf(stderr, "Exception occurred in %s: %s\n", __func__, e.what());
         return false;
@@ -100,7 +101,7 @@ void cancel_update(AursonUpdaterSdkUpdater *self) {
     RETURN_IF_FALSE(self);
     RETURN_IF_FALSE(self->_private);
     try {
-        static_cast<aurson_sdk::IUpdater *>(self->_private)->cancel_update();
+        static_cast<IUpdater *>(self->_private)->cancel_update();
     } catch(const std::exception &e) {
         std::fprintf(stderr, "Exception occurred in %s: %s\n", __func__, e.what());
     } catch(...) {
@@ -112,7 +113,7 @@ void deinit(AursonUpdaterSdkUpdater *self) {
     RETURN_IF_FALSE(self);
     RETURN_IF_FALSE(self->_private);
     try {
-        static_cast<aurson_sdk::IUpdater *>(self->_private)->deinit();
+        static_cast<IUpdater *>(self->_private)->deinit();
     } catch(const std::exception &e) {
         std::fprintf(stderr, "Exception occurred in %s: %s\n", __func__, e.what());
     } catch(...) {
@@ -121,15 +122,24 @@ void deinit(AursonUpdaterSdkUpdater *self) {
 }
 }  // namespace
 
-AURSON_UPDATER_SDK_API auto aurson_updater_sdk_create_updater(AursonUpdaterSdkModuleType module_type) -> AursonUpdaterSdkUpdater * {
+AURSON_UPDATER_SDK_API auto aurson_updater_sdk_create_updater(const AursonUpdaterSdkConfig *config) -> AursonUpdaterSdkUpdater * {
+    RETURN_VALUE_IF_FALSE(config, nullptr);
     try {
-        std::unique_ptr<aurson_sdk::IUpdater> impl;
-        if(module_type == AursonUpdaterSdkModuleTypeCamera) {
-            impl.reset(new aurson_sdk::CameraUpdater());
-        } else if(module_type == AursonUpdaterSdkModuleTypeLidar) {
-            impl.reset(new aurson_sdk::LidarUpdater());
-        } else if(module_type == AursonUpdaterSdkModuleTypeGnss) {
-            impl.reset(new aurson_sdk::GnssUpdater());
+        // clang-format off
+        std::unique_ptr<IUpdater> impl;
+        auto log_level         = config->log_level;
+        auto log_callback      = config->callback.log_callback;
+        auto error_callback    = config->callback.error_callback;
+        auto progress_callback = config->callback.progress_callback;
+        auto context           = config->callback.context;
+        // clang-format on
+        auto logger = std::make_shared<Logger>(log_level, log_callback, context);
+        if(config->module_type == AursonUpdaterSdkModuleTypeCamera) {
+            impl.reset(new CameraUpdater(logger, error_callback, progress_callback, context));
+        } else if(config->module_type == AursonUpdaterSdkModuleTypeLidar) {
+            impl.reset(new LidarUpdater(logger, error_callback, progress_callback, context));
+        } else if(config->module_type == AursonUpdaterSdkModuleTypeGnss) {
+            impl.reset(new GnssUpdater(logger, error_callback, progress_callback, context));
         }
         RETURN_VALUE_IF_FALSE(impl, nullptr);
         auto updater             = new AursonUpdaterSdkUpdater{};
@@ -155,6 +165,6 @@ AURSON_UPDATER_SDK_API void aurson_updater_sdk_destroy_updater(AursonUpdaterSdkU
     RETURN_IF_FALSE(updater);
     RETURN_IF_FALSE(*updater);
     deinit(*updater);
-    delete static_cast<aurson_sdk::IUpdater *>((*updater)->_private);
-    aurson_sdk::delete_and_null(*updater);
+    delete static_cast<IUpdater *>((*updater)->_private);
+    delete_and_null(*updater);
 }
