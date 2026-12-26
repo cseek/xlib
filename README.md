@@ -1,8 +1,8 @@
 <!--
  * @Author: aurson jassimxiong@gmail.com
  * @Date: 2025-09-12 19:19:25
- * @LastEditors: aurson jassimxiong@gmail.com
- * @LastEditTime: 2025-09-14 18:26:59
+ * @LastEditors: 熊昱卿(Aurson) jassimxiong@gmail.com
+ * @LastEditTime: 2026-12-26 17:05:06
  * @Description: 
  * Copyright (c) 2025 by Aurson, All Rights Reserved. 
 -->
@@ -27,14 +27,12 @@
 
 [💯 5. Unit Testing](#unit-testing)
 
-[🔬 6. Static Check](#static-check)
-
-[🖥️ 7. Development Guide](#development-guide)
+[🖥️ 6. Development Guide](#development-guide)
 
 ***
 
 ## Project Introduction
-This is a <font color = green>C/C++ lib demo</font>.
+This is a <font color = green>C/C++ SDK demo</font>.
 
 ## Directory Structure
 
@@ -45,16 +43,13 @@ This is a <font color = green>C/C++ lib demo</font>.
 ├── example       # Example
 ├── include       # Include
 ├── src           # Source Code
-├── tools         # Tools
-└── tests
-   ├── regression # Regression Tests
-   └── unittest   # Unit Tests
+└── tests         # Test case
 ```
 
 ## Development Environment
 ```bash
 sudo apt update
-sudo apt install cmake make xlstproc git
+sudo apt install cmake make git
 ```
 + Build System: Ubuntu 20.04 or higher;
 + Build System: CMake 3.10 or higher;
@@ -62,7 +57,7 @@ sudo apt install cmake make xlstproc git
 
 ## Compiling the Code
 ```bash
-./compile.sh
+./compile.sh -h
 ```
 
 ## Unit Testing
@@ -74,13 +69,6 @@ This project uses the doctest framework, which is an open-source, lightweight un
 ./xapp_unittest -ts=something # Test the 'something' suite
 ./xapp_unittest -tc=something # Test the 'something' case
 ./xapp_unittest               # Run all tests
-```
-
-## Static Check
-This project uses the cppcheck tool.
-
-```bash
-./tools/cppcheck.sh
 ```
 
 ## Development Guide
