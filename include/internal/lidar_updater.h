@@ -2,7 +2,7 @@
  * @Author: 熊昱卿(Aurson) jassimxiong@gmail.com
  * @Date: 2025-09-14 17:33:37
  * @LastEditors: 熊昱卿(Aurson) jassimxiong@gmail.com
- * @LastEditTime: 2026-04-19 23:45:32
+ * @LastEditTime: 2026-12-26 12:55:23
  * @Description:
  * Copyright (c) 2025 by Aurson, All Rights Reserved.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,32 +17,35 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#ifndef LIDAR_UPDATER_H
-#define LIDAR_UPDATER_H
+#ifndef INTERNAL_LIDAR_UPDATER_H
+#define INTERNAL_LIDAR_UPDATER_H
 
-#include "iupdater.h"
-#include "macro.h"
+#include "internal/iupdater.h"
+#include "internal/string.h"
 
-namespace Aurson {
+namespace aurson_sdk {
 class LidarUpdater : public IUpdater {
 public:
     LidarUpdater()           = default;
     ~LidarUpdater() override = default;
-    bool Init() override {
+    bool init() override {
         return true;
     }
-    bool GetModuleInfo(AURSON_UPDATER_SDK_ModuleInfo *module_info) override {
-        SAFE_MEMCPY(module_info->version, "0.2.0");
-        SAFE_MEMCPY(module_info->sn, "LIDAR123456789");
+    bool get_module_info(AursonUpdaterSdkModuleInfo *module_info) override {
+        copy_string_truncated(module_info->version, "0.2.0");
+        copy_string_truncated(module_info->sn, "LIDAR123456789");
         return true;
     }
-    bool Update(const char *package) override {
+    bool update(const char *package) override {
         return true;
     }
-    bool Deinit() override {
+    void cancel_update() override {
+        // Implementation for canceling update
+    }
+    bool deinit() override {
         return true;
     }
 };
-}  // namespace Aurson
+}  // namespace aurson_sdk
 
-#endif  // LIDAR_UPDATER_H
+#endif  // INTERNAL_LIDAR_UPDATER_H

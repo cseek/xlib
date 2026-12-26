@@ -2,7 +2,7 @@
  * @Author: 熊昱卿(Aurson) jassimxiong@gmail.com
  * @Date: 2025-09-14 17:33:37
  * @LastEditors: 熊昱卿(Aurson) jassimxiong@gmail.com
- * @LastEditTime: 2026-04-19 23:46:42
+ * @LastEditTime: 2026-12-26 12:55:07
  * @Description:
  * Copyright (c) 2025 by Aurson, All Rights Reserved.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,32 +17,35 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#ifndef GNSS_UPDATER_H
-#define GNSS_UPDATER_H
+#ifndef INTERNAL_GNSS_UPDATER_H
+#define INTERNAL_GNSS_UPDATER_H
 
-#include "iupdater.h"
-#include "macro.h"
+#include "internal/iupdater.h"
+#include "internal/string.h"
 
-namespace Aurson {
+namespace aurson_sdk {
 class GnssUpdater : public IUpdater {
 public:
     GnssUpdater()           = default;
     ~GnssUpdater() override = default;
-    bool Init() override {
+    bool init() override {
         return true;
     }
-    bool GetModuleInfo(AURSON_UPDATER_SDK_ModuleInfo *module_info) override {
-        SAFE_MEMCPY(module_info->version, "0.3.0");
-        SAFE_MEMCPY(module_info->sn, "GNSS123456789");
+    bool get_module_info(AursonUpdaterSdkModuleInfo *module_info) override {
+        copy_string_truncated(module_info->version, "0.3.0");
+        copy_string_truncated(module_info->sn, "GNSS123456789");
         return true;
     }
-    bool Update(const char *package) override {
+    bool update(const char *package) override {
         return true;
     }
-    bool Deinit() override {
+    void cancel_update() override {
+        // Implementation for canceling update
+    }
+    bool deinit() override {
         return true;
     }
 };
-}  // namespace Aurson
+}  // namespace aurson_sdk
 
-#endif  // GNSS_UPDATER_H
+#endif  // INTERNAL_GNSS_UPDATER_H

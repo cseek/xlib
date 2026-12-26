@@ -1,4 +1,4 @@
-set(EXE ${PROJECT_NAME})
+set(EXE ${PROJECT_NAME}_example)
 add_executable(
     ${EXE}
     main.c
@@ -8,6 +8,6 @@ target_link_libraries(
     ${PROJECT_NAME}_shared
 )
 target_include_directories(
-    ${PROJECT_NAME} PRIVATE
+    ${EXE} PRIVATE
     ${TOP}/include
 )
