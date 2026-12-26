@@ -2,7 +2,7 @@
  * @Author: 熊昱卿(Aurson) jassimxiong@gmail.com
  * @Date: 2025-09-14 17:33:37
  * @LastEditors: 熊昱卿(Aurson) jassimxiong@gmail.com
- * @LastEditTime: 2026-12-26 12:55:45
+ * @LastEditTime: 2026-12-26 16:34:06
  * @Description:
  * Copyright (c) 2025 by Aurson, All Rights Reserved.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,15 +20,14 @@
 #include "aurson_updater_sdk_api.h"
 #include "internal/macro.h"
 #include "internal/string.h"
+#include "internal/memory.h"
 #include "internal/iupdater.h"
 #include "internal/camera_updater.h"
 #include "internal/lidar_updater.h"
 #include "internal/gnss_updater.h"
-#include <cstring>
 
 namespace {
-
-bool init(AursonUpdaterSdkUpdater *self, AursonUpdaterSdkCallback *callback) {
+bool init(AursonUpdaterSdkUpdater *self, AursonUpdaterSdkConfig *config) {
     RETURN_VALUE_IF_FALSE(self, false);
     RETURN_VALUE_IF_FALSE(self->_private, false);
     return static_cast<aurson_sdk::IUpdater *>(self->_private)->init();
@@ -37,17 +36,17 @@ bool init(AursonUpdaterSdkUpdater *self, AursonUpdaterSdkCallback *callback) {
 bool get_sdk_info(AursonUpdaterSdkUpdater *self, AursonUpdaterSdkSdkInfo *sdk_info) {
     RETURN_VALUE_IF_FALSE(self, false);
     RETURN_VALUE_IF_FALSE(sdk_info, false);
-#ifdef SDK_VERSION
+#if defined(SDK_VERSION)
     aurson_sdk::copy_string_truncated(sdk_info->version, SDK_VERSION);
 #else
     aurson_sdk::copy_string_truncated(sdk_info->version, "unknown");
 #endif
-#ifdef BUILD_DATE
+#if defined(BUILD_DATE)
     aurson_sdk::copy_string_truncated(sdk_info->build_date, BUILD_DATE);
 #else
     aurson_sdk::copy_string_truncated(sdk_info->build_date, "unknown");
 #endif
-#ifdef GIT_HASH
+#if defined(GIT_HASH)
     aurson_sdk::copy_string_truncated(sdk_info->git_hash, GIT_HASH);
 #else
     aurson_sdk::copy_string_truncated(sdk_info->git_hash, "unknown");
@@ -86,9 +85,7 @@ AURSON_UPDATER_SDK_API auto aurson_updater_sdk_create_updater(AursonUpdaterSdkMo
             .deinit          = deinit,
             ._private        = nullptr,
         });
-    if(!updater) {
-        return nullptr;
-    }
+    RETURN_VALUE_IF_FALSE(updater, nullptr);
     if(module_type == AursonUpdaterSdkModuleTypeCamera) {
         updater->_private = new aurson_sdk::CameraUpdater();
     } else if(module_type == AursonUpdaterSdkModuleTypeLidar) {
@@ -104,13 +101,10 @@ AURSON_UPDATER_SDK_API auto aurson_updater_sdk_create_updater(AursonUpdaterSdkMo
 }
 
 AURSON_UPDATER_SDK_API void aurson_updater_sdk_destroy_updater(AursonUpdaterSdkUpdater **updater) {
-    if(!updater || !*updater) {
-        return;
-    }
-    if((*updater)->_private) {
-        delete static_cast<aurson_sdk::IUpdater *>((*updater)->_private);
-        (*updater)->_private = nullptr;
-    }
-    delete *updater;
-    *updater = nullptr;
+    RETURN_IF_FALSE(updater);
+    RETURN_IF_FALSE(*updater);
+    RETURN_IF_FALSE((*updater)->_private);
+    auto pri = static_cast<aurson_sdk::IUpdater *>((*updater)->_private);
+    aurson_sdk::delete_and_null(pri);
+    aurson_sdk::delete_and_null(*updater);
 }

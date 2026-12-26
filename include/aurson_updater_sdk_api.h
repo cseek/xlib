@@ -2,7 +2,7 @@
  * @Author: 熊昱卿(Aurson) jassimxiong@gmail.com
  * @Date: 2025-09-14 17:33:37
  * @LastEditors: 熊昱卿(Aurson) jassimxiong@gmail.com
- * @LastEditTime: 2026-12-26 09:31:11
+ * @LastEditTime: 2026-12-26 16:10:43
  * @Description:
  * Copyright (c) 2025 by Aurson, All Rights Reserved.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -85,15 +85,21 @@ typedef struct {
     void (*error_callback)(AursonUpdaterSdkErrCode code, const char *message, uint32_t message_len);
 } AursonUpdaterSdkCallback;
 
+/// SDK configuration for the Aurson Updater SDK.
+typedef struct {
+    AursonUpdaterSdkLogLevel log_level;  ///< Log level for the SDK
+    AursonUpdaterSdkCallback callback;   ///< Callback structure for the SDK
+} AursonUpdaterSdkConfig;
+
 /// Updater structure for the Aurson Updater SDK.
-typedef void AursonUpdaterSdkPrivate;
+typedef void                           AursonUpdaterSdkPrivate;
 typedef struct AursonUpdaterSdkUpdater AursonUpdaterSdkUpdater;
 struct AursonUpdaterSdkUpdater {
     /// @brief Initializes the updater instance.
     /// @param self A pointer to the updater instance.
-    /// @param callback A pointer to the callback structure.
+    /// @param config A pointer to the SDK configuration.
     /// @return true on success, false on failure.
-    bool (*init)(AursonUpdaterSdkUpdater *self, AursonUpdaterSdkCallback *callback);
+    bool (*init)(AursonUpdaterSdkUpdater *self, AursonUpdaterSdkConfig *config);
     /// @brief Retrieves SDK information.
     /// @param self A pointer to the updater instance.
     /// @param sdk_info A pointer to the structure where SDK information will be stored.

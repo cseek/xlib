@@ -2,7 +2,7 @@
  * @Author: 熊昱卿(Aurson) jassimxiong@gmail.com
  * @Date: 2025-09-14 17:33:37
  * @LastEditors: 熊昱卿(Aurson) jassimxiong@gmail.com
- * @LastEditTime: 2026-12-26 12:54:10
+ * @LastEditTime: 2026-12-26 16:13:30
  * @Description:
  * Copyright (c) 2025 by Aurson, All Rights Reserved.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -33,24 +33,51 @@ static void error_callback(AursonUpdaterSdkErrCode code, const char *message, ui
 }
 
 int main() {
-    AursonUpdaterSdkModuleInfo module_info = {0};
-    AursonUpdaterSdkSdkInfo    sdk_info    = {0};
     AursonUpdaterSdkUpdater   *updater     = NULL;
-    AursonUpdaterSdkCallback   callback    = {
-             .progress_callback = progress_callback,
-             .log_callback      = log_callback,
-             .error_callback    = error_callback,
+    AursonUpdaterSdkSdkInfo    sdk_info    = {0};
+    AursonUpdaterSdkModuleInfo module_info = {0};
+    /// SDK configuration for the Aurson Updater SDK.
+    AursonUpdaterSdkConfig config = {
+        .log_level                  = AursonUpdaterSdkLogLevelDebug,
+        .callback.progress_callback = progress_callback,
+        .callback.log_callback      = log_callback,
+        .callback.error_callback    = error_callback,
     };
+    /// Create an updater instance for the Camera module
     updater = aurson_updater_sdk_create_updater(AursonUpdaterSdkModuleTypeCamera);
-    updater->init(updater, &callback);
-    updater->get_sdk_info(updater, &sdk_info);
-    updater->get_module_info(updater, &module_info);
+    if(!updater) {
+        fprintf(stderr, "Failed to create updater\n");
+        return -1;
+    }
+    /// Initialize the updater with the configuration
+    if(!updater->init(updater, &config)) {
+        fprintf(stderr, "Failed to initialize updater\n");
+        goto exit;
+    }
+    /// Retrieve SDK information
+    if(!updater->get_sdk_info(updater, &sdk_info)) {
+        fprintf(stderr, "Failed to get SDK info\n");
+        goto exit;
+    }
+    /// Retrieve module information
+    if(!updater->get_module_info(updater, &module_info)) {
+        fprintf(stderr, "Failed to get module info\n");
+        goto exit;
+    }
+    /// Print SDK and module information
     printf("SDK Version   : %s\n", sdk_info.version);
     printf("SDK Build Date: %s\n", sdk_info.build_date);
     printf("SDK Git Hash  : %s\n", sdk_info.git_hash);
     printf("Module Version: %s\n", module_info.version);
     printf("Module SN     : %s\n", module_info.sn);
-    updater->update(updater, "/tmp/package/example.zip");
+    /// Update the module with a specified package
+    if(!updater->update(updater, "/tmp/package/example.zip")) {
+        fprintf(stderr, "Failed to update module\n");
+        goto exit;
+    }
+    printf("Module updated successfully\n");
+exit:
+    /// Deinitialize and destroy the updater instance
     updater->deinit(updater);
     aurson_updater_sdk_destroy_updater(&updater);
 

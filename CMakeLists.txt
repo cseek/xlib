@@ -15,13 +15,9 @@ project(
 
 include(${TOP}/cmake/GitHash.cmake)
 include(${TOP}/cmake/Pack.cmake)
-
-########## Dependencies ##########
 add_subdirectory(deps/json)
 add_subdirectory(deps/spdlog)
 add_subdirectory(deps/doctest)
-
-########## Project Modules ##########
 add_subdirectory(tests)
 add_subdirectory(example)
 add_subdirectory(src)
