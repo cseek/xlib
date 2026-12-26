@@ -13,7 +13,7 @@ set(
 
 set(
     DEPENDS
-    deps::spdlog
+    deps::json
     pthread
 )
 

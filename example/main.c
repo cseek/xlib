@@ -2,7 +2,7 @@
  * @Author: 熊昱卿(Aurson) jassimxiong@gmail.com
  * @Date: 2025-09-14 17:33:37
  * @LastEditors: 熊昱卿(Aurson) jassimxiong@gmail.com
- * @LastEditTime: 2026-12-26 19:11:33
+ * @LastEditTime: 2026-12-26 20:13:01
  * @Description:
  * Copyright (c) 2025 by Aurson, All Rights Reserved.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -36,12 +36,11 @@ int main() {
     AursonUpdaterSdkUpdater   *updater     = NULL;
     AursonUpdaterSdkSdkInfo    sdk_info    = {0};
     AursonUpdaterSdkModuleInfo module_info = {0};
-    /// SDK configuration for the Aurson Updater SDK.
-    AursonUpdaterSdkConfig config = {
-        .log_level                  = AursonUpdaterSdkLogLevelDebug,
-        .callback.progress_callback = progress_callback,
-        .callback.log_callback      = log_callback,
-        .callback.error_callback    = error_callback,
+    AursonUpdaterSdkConfig     config      = {
+                 .log_level                  = AursonUpdaterSdkLogLevelDebug,
+                 .callback.progress_callback = progress_callback,
+                 .callback.log_callback      = log_callback,
+                 .callback.error_callback    = error_callback,
     };
     /// Create an updater instance for the Camera module
     updater = aurson_updater_sdk_create_updater(AursonUpdaterSdkModuleTypeCamera);
