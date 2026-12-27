@@ -1,7 +1,7 @@
 file(
     GLOB_RECURSE SRCS
-    ${CMAKE_CURRENT_SOURCE_DIR}/*.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/*.c
+    "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/*.c"
 )
 
 set(
@@ -11,69 +11,61 @@ set(
     SDK_VERSION="${SDK_VERSION}"
 )
 
+set(THREADS_PREFER_PTHREAD_FLAG ON)
+find_package(Threads REQUIRED)
+
 set(
     DEPENDS
     deps::fmt
     deps::json
-    pthread
+    Threads::Threads
 )
 
 set(
     INCLUDES
-    ${TOP}/include
+    "${TOP}/include"
 )
 
-########### Shared Library ###########
-add_library(
-    ${PROJECT_NAME}_shared SHARED
-    ${SRCS}
+########### Libraries ###########
+add_library(${PROJECT_NAME}_shared SHARED ${SRCS})
+add_library(${PROJECT_NAME}_static STATIC ${SRCS})
+
+########### Common Configuration ###########
+foreach(TARGET IN ITEMS
+    ${PROJECT_NAME}_shared
+    ${PROJECT_NAME}_static
 )
-target_include_directories(
-    ${PROJECT_NAME}_shared PRIVATE
-    ${INCLUDES}
-)
+    set_target_properties(
+        ${TARGET} PROPERTIES
+        OUTPUT_NAME ${PROJECT_NAME}
+    )
+
+    target_include_directories(
+        ${TARGET} PUBLIC
+        ${INCLUDES}
+    )
+
+    target_compile_definitions(
+        ${TARGET} PRIVATE
+        ${DEFINITIONS}
+    )
+
+    target_compile_options(
+        ${TARGET} PRIVATE
+        "$<$<CONFIG:Debug>:-O0;-g>"
+        "$<$<CONFIG:Release>:-O2>"
+    )
+
+    target_link_libraries(
+        ${TARGET} PRIVATE
+        ${DEPENDS}
+    )
+endforeach()
+
+########### Shared Library Configuration ###########
 set_target_properties(
     ${PROJECT_NAME}_shared PROPERTIES
-    OUTPUT_NAME ${PROJECT_NAME}
     C_VISIBILITY_PRESET hidden
     CXX_VISIBILITY_PRESET hidden
-)
-target_compile_options(
-    ${PROJECT_NAME}_shared PRIVATE
-    $<$<CONFIG:Debug>:-O0 -g -fvisibility=hidden>
-    $<$<CONFIG:Release>:-O2 -DNDEBUG -fvisibility=hidden>
-)
-target_compile_definitions(
-    ${PROJECT_NAME}_shared PRIVATE
-    ${DEFINITIONS}
-)
-target_link_libraries(
-    ${PROJECT_NAME}_shared PRIVATE
-    ${DEPENDS}
-)
-########### Static Library ###########
-add_library(
-    ${PROJECT_NAME}_static STATIC
-    ${SRCS}
-)
-target_include_directories(
-    ${PROJECT_NAME}_static PUBLIC
-    ${INCLUDES}
-)
-set_target_properties(
-    ${PROJECT_NAME}_static PROPERTIES
-    OUTPUT_NAME ${PROJECT_NAME}
-)
-target_compile_options(
-    ${PROJECT_NAME}_static PUBLIC
-    $<$<CONFIG:Debug>:-O0 -g>
-    $<$<CONFIG:Release>:-O2 -DNDEBUG>
-)
-target_link_libraries(
-    ${PROJECT_NAME}_static PUBLIC
-    ${DEPENDS}
-)
-target_compile_definitions(
-    ${PROJECT_NAME}_static PUBLIC
-    ${DEFINITIONS}
+    VISIBILITY_INLINES_HIDDEN ON
 )
