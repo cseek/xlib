@@ -2,7 +2,7 @@
  * @Author: 熊昱卿(Aurson) jassimxiong@gmail.com
  * @Date: 2025-09-14 17:33:37
  * @LastEditors: 熊昱卿(Aurson) jassimxiong@gmail.com
- * @LastEditTime: 2026-12-27 09:43:40
+ * @LastEditTime: 2026-12-27 23:03:14
  * @Description:
  * Copyright (c) 2025 by Aurson, All Rights Reserved.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -26,32 +26,27 @@
 namespace aurson_sdk {
 class LidarUpdater : public IUpdater {
 public:
-    LidarUpdater(
-        const std::shared_ptr<Logger>                        &logger,
-        decltype(AursonUpdaterSdkCallback::error_callback)    error_callback,
-        decltype(AursonUpdaterSdkCallback::progress_callback) progress_callback,
-        void                                                 *context = nullptr)
-        : IUpdater(logger, error_callback, progress_callback, context) {
-    }
+    using IUpdater::IUpdater;
+
     ~LidarUpdater() noexcept override {
         deinit();
     }
-    bool init() override {
-        return true;
+    auto init() -> AursonUpdaterSdkErrCode override {
+        return AursonUpdaterSdkErrCodeSuccess;
     }
-    bool get_module_info(AursonUpdaterSdkModuleInfo *module_info) override {
+    auto get_module_info(AursonUpdaterSdkModuleInfo *module_info) -> AursonUpdaterSdkErrCode override {
         copy_string_truncated(module_info->version, "0.2.0");
         copy_string_truncated(module_info->sn, "LIDAR123456789");
-        return true;
+        return AursonUpdaterSdkErrCodeSuccess;
     }
-    bool update(const char *package) override {
-        return true;
+    auto update(const char *package) -> AursonUpdaterSdkErrCode override {
+        return AursonUpdaterSdkErrCodeSuccess;
     }
-    void cancel_update() override {
-        // Implementation for canceling update
+    auto cancel_update() -> AursonUpdaterSdkErrCode override {
+        return AursonUpdaterSdkErrCodeSuccess;
     }
-    void deinit() override {
-        // Implementation for deinitializing the updater
+    auto deinit() noexcept -> AursonUpdaterSdkErrCode override {
+        return AursonUpdaterSdkErrCodeSuccess;
     }
 };
 }  // namespace aurson_sdk
