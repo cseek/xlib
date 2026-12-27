@@ -1,17 +1,17 @@
-GCC=/usr/bin/gcc
-INCLUDE_DIR=include
-SRC_DIR=example
-LIB_DIR=lib
-LIB_NAME=libaurson_updater_sdk.so
-SRC_FILES=$(wildcard $(SRC_DIR)/*.cpp)
-INC_FILES=$(wildcard $(INCLUDE_DIR)/*.h)
-CFLAGS=-Wall -Wextra -fPIC -I$(INCLUDE_DIR)
-LDFLAGS=-shared -L$(LIB_DIR) -laurson_updater_sdk
-TARGET=aurson_updater_sdk_example
-OUTPUT_DIR=bin
+CFLAGS ?= -Wall -Wextra
 
-all:
-	$(GCC) $(CFLAGS) $(SRC_FILES) -o $(OUTPUT_DIR)/$(TARGET) $(LDFLAGS)
+TARGET := bin/aurson_updater_sdk_example
+SOURCE := example/main.c
+SDK_LIB := lib/libaurson_updater_sdk.so
+
+.PHONY: all clean
+
+all: $(TARGET)
+
+$(TARGET): $(SOURCE) include/aurson_updater_sdk_api.h $(SDK_LIB) Makefile
+	mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) -Iinclude $(CFLAGS) $(SOURCE) -o $@ \
+		$(LDFLAGS) -Llib -Wl,-rpath,'$$ORIGIN/../lib' -laurson_updater_sdk $(LDLIBS)
 
 clean:
-	rm -f $(OUTPUT_DIR)/$(TARGET)
+	$(RM) $(TARGET)

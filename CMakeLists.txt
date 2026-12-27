@@ -15,6 +15,7 @@ project(
 
 include(${TOP}/cmake/GitHash.cmake)
 include(${TOP}/cmake/Pack.cmake)
+add_subdirectory(deps/fmt)
 add_subdirectory(deps/json)
 add_subdirectory(deps/doctest)
 add_subdirectory(tests)

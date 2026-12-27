@@ -13,6 +13,7 @@ set(
 
 set(
     DEPENDS
+    deps::fmt
     deps::json
     pthread
 )

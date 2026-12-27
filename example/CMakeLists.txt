@@ -11,3 +11,7 @@ target_include_directories(
     ${EXE} PRIVATE
     ${TOP}/include
 )
+set_target_properties(
+    ${EXE} PROPERTIES
+    INSTALL_RPATH "$ORIGIN/../lib"
+)

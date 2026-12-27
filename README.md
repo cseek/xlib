@@ -52,7 +52,7 @@ sudo apt update
 sudo apt install cmake make git
 ```
 + Build System: Ubuntu 20.04 or higher;
-+ Build System: CMake 3.10 or higher;
++ Build System: CMake 3.16 or higher;
 + Cross-Compiler: <font color = red>Specified in cmake/toolchain</font>.
 
 ## Compiling the Code
