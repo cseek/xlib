@@ -13,17 +13,14 @@ set(TOP "${CMAKE_CURRENT_SOURCE_DIR}")
 string(TIMESTAMP BUILD_DATE "%Y%m%d")
 string(TIMESTAMP BUILD_TIME "%Y%m%d%H%M%S")
 set(PKG_NAME "SDK.${PROJECT}.${PLATFORM}-${SDK_VERSION}-${BUILD_TIME}")
-
+include(cmake/GitHash.cmake)
 ########## Dependencies ##########
 add_subdirectory(deps/fmt)
 add_subdirectory(deps/json)
 add_subdirectory(deps/doctest)
-
 ########## Modules ##########
 add_subdirectory(tests)
 add_subdirectory(example)
 add_subdirectory(src)
-
-########## Scripts ##########
-include(cmake/GitHash.cmake)
+########## Pack ##########
 include(cmake/Pack.cmake)

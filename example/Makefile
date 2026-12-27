@@ -1,7 +1,7 @@
 CFLAGS ?= -Wall -Wextra
 
 TARGET := bin/aurson_updater_sdk_example
-SOURCE := example/main.c
+SOURCE := main.c
 SDK_LIB := lib/libaurson_updater_sdk.so
 
 .PHONY: all clean
