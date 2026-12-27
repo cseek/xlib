@@ -2,7 +2,7 @@
  * @Author: 熊昱卿(Aurson) jassimxiong@gmail.com
  * @Date: 2025-09-14 17:33:37
  * @LastEditors: 熊昱卿(Aurson) jassimxiong@gmail.com
- * @LastEditTime: 2026-12-27 00:27:42
+ * @LastEditTime: 2026-12-27 09:40:21
  * @Description:
  * Copyright (c) 2025 by Aurson, All Rights Reserved.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -164,7 +164,6 @@ AURSON_UPDATER_SDK_API auto aurson_updater_sdk_create_updater(const AursonUpdate
 AURSON_UPDATER_SDK_API void aurson_updater_sdk_destroy_updater(AursonUpdaterSdkUpdater **updater) {
     RETURN_IF_FALSE(updater);
     RETURN_IF_FALSE(*updater);
-    deinit(*updater);
     delete static_cast<IUpdater *>((*updater)->_private);
     delete_and_null(*updater);
 }
