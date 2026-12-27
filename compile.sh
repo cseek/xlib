@@ -43,9 +43,6 @@ declare -A SUPPORTED_PROJECTS=(
 declare -A SUPPORTED_PLATFORMS=(
     ["RASP4B"]="树莓派4B平台"
     ["X64"]="X86_64平台"
-    ["ROCKCHIP"]="Rockchip平台"
-    ["NVIDIA"]="NVIDIA平台"
-    ["STM32"]="STM32平台"
 )
 
 # 显示帮助信息

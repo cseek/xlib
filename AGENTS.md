@@ -22,7 +22,7 @@ Run these commands from the repository root. The X64 build uses Linux, Bash, CMa
 
 Follow `.clang-format` with four spaces, no tabs, and attached braces. Format changed files with commands such as `clang-format -i include/internal/safe_queue.h`.
 
-Use PascalCase for C++ types (`SafeQueue`), snake_case for files and functions, and trailing underscores for private fields (`mutex_`). Prefix exported C functions with `aurson_updater_sdk_`.
+Use PascalCase for C++ types (`SafeQueue`), snake_case for files and functions, and leading underscores for private and protected fields (`_mutex`, `_logger`). Prefix exported C functions with `aurson_updater_sdk_`.
 
 ## Testing
 

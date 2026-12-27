@@ -2,7 +2,7 @@
  * @Author: 熊昱卿(Aurson) jassimxiong@gmail.com
  * @Date: 2025-09-14 17:33:37
  * @LastEditors: 熊昱卿(Aurson) jassimxiong@gmail.com
- * @LastEditTime: 2026-12-27 19:30:36
+ * @LastEditTime: 2026-12-27 21:06:51
  * @Description:
  * Copyright (c) 2025 by Aurson, All Rights Reserved.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -33,16 +33,17 @@ static void error_callback(void *context, AursonUpdaterSdkErrCode code, const ch
 }
 
 int main() {
-    AursonUpdaterSdkUpdater   *updater     = NULL;
-    AursonUpdaterSdkSdkInfo    sdk_info    = {0};
-    AursonUpdaterSdkModuleInfo module_info = {0};
-    AursonUpdaterSdkConfig     config      = {0};
-    config.module_type                     = AursonUpdaterSdkModuleTypeCamera;
-    config.log_level                       = AursonUpdaterSdkLogLevelDebug;
-    config.callback.progress_callback      = progress_callback;
-    config.callback.log_callback           = log_callback;
-    config.callback.error_callback         = error_callback;
-    config.callback.context                = NULL;  /// If you want to pass user-defined data to the callbacks, you can set this pointer to your data
+    const char                *firmware_path = "/tmp/package/example.zip";
+    AursonUpdaterSdkUpdater   *updater       = NULL;
+    AursonUpdaterSdkSdkInfo    sdk_info      = {0};
+    AursonUpdaterSdkModuleInfo module_info   = {0};
+    AursonUpdaterSdkConfig     config        = {0};
+    config.module_type                       = AursonUpdaterSdkModuleTypeCamera;
+    config.log_level                         = AursonUpdaterSdkLogLevelDebug;
+    config.callback.progress_callback        = progress_callback;
+    config.callback.log_callback             = log_callback;
+    config.callback.error_callback           = error_callback;
+    config.callback.context                  = NULL;  /// If you want to pass user-defined data to the callbacks, you can set this pointer to your data
 
     /// Create an updater instance for the Camera module
     updater = aurson_updater_sdk_create_updater(&config);
@@ -72,7 +73,7 @@ int main() {
     printf("Module Version: %s\n", module_info.version);
     printf("Module SN     : %s\n", module_info.sn);
     /// Update the module with a specified package
-    if(!updater->update(updater, "/tmp/package/example.zip")) {
+    if(!updater->update(updater, firmware_path)) {
         fprintf(stderr, "Failed to update module\n");
         goto exit;
     }

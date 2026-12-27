@@ -61,14 +61,15 @@ sudo apt install cmake make git
 ```
 
 ## Unit Testing
-This project uses the doctest framework, which is an open-source, lightweight unit testing framework.
+After running `./compile.sh AURSON X64`, run the doctest commands from the repository root.
+
 ```bash
-./xapp_unittest --help        # View all usage options
-./xapp_unittest -ltc          # List all test cases
-./xapp_unittest -lts          # List all test suites
-./xapp_unittest -ts=something # Test the 'something' suite
-./xapp_unittest -tc=something # Test the 'something' case
-./xapp_unittest               # Run all tests
+./build/AURSON_X64/tests/aurson_updater_sdk_test --help                   # View all options
+./build/AURSON_X64/tests/aurson_updater_sdk_test -ltc                     # List test cases
+./build/AURSON_X64/tests/aurson_updater_sdk_test -lts                     # List test suites
+./build/AURSON_X64/tests/aurson_updater_sdk_test -ts=TestRingBuffer       # Run one suite
+./build/AURSON_X64/tests/aurson_updater_sdk_test -tc=TestRingBuffer::Push # Run one case
+./build/AURSON_X64/tests/aurson_updater_sdk_test                          # Run all tests
 ```
 
 ## Development Guide
@@ -76,7 +77,7 @@ This project uses the doctest framework, which is an open-source, lightweight un
 + After cloning the code locally, please run the following command to install the mandatory commit message guidelines.
 
 ```bash
-./.githook.sh
+./.install_hook.sh
 ```
 
 ## Completion Status

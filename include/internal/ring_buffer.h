@@ -42,19 +42,19 @@ public:
     /// @brief Constructs a ring buffer with a fixed capacity.
     /// @param capacity Maximum number of elements.
     explicit RingBuffer(size_type capacity)
-        : capacity_(validate_capacity(capacity)),
-          buffer_(allocator_traits::allocate(
-              allocator_,
-              capacity_)) {
+        : _capacity(validate_capacity(capacity)),
+          _buffer(allocator_traits::allocate(
+              _allocator,
+              _capacity)) {
     }
 
     /// @brief Destroys all elements and releases storage.
     ~RingBuffer() {
         clear();
         allocator_traits::deallocate(
-            allocator_,
-            buffer_,
-            capacity_);
+            _allocator,
+            _buffer,
+            _capacity);
     }
 
     RingBuffer(const RingBuffer &)            = delete;
@@ -83,9 +83,9 @@ public:
             return false;
         }
 
-        allocator_traits::construct(allocator_, buffer_ + tail_, std::forward<Args>(args)...);
-        tail_ = next_index(tail_);
-        ++size_;
+        allocator_traits::construct(_allocator, _buffer + _tail, std::forward<Args>(args)...);
+        _tail = next_index(_tail);
+        ++_size;
 
         return true;
     }
@@ -98,9 +98,9 @@ public:
             return false;
         }
         if constexpr(std::is_nothrow_move_assignable_v<T>) {
-            value = std::move(buffer_[head_]);
+            value = std::move(_buffer[_head]);
         } else if constexpr(std::is_copy_assignable_v<T>) {
-            value = std::as_const(buffer_[head_]);
+            value = std::as_const(_buffer[_head]);
         } else {
             static_assert(std::is_copy_assignable_v<T>,
                           "pop(T&) requires noexcept move assignment or copy assignment");
@@ -122,48 +122,48 @@ public:
     /// @brief Returns a pointer to the first element.
     /// @return nullptr if the buffer is empty.
     pointer front() noexcept {
-        return empty() ? nullptr : buffer_ + head_;
+        return empty() ? nullptr : _buffer + _head;
     }
 
     /// @brief Returns a const pointer to the first element.
     const_pointer front() const noexcept {
-        return empty() ? nullptr : buffer_ + head_;
+        return empty() ? nullptr : _buffer + _head;
     }
 
     /// @brief Returns a pointer to the last element.
     /// @return nullptr if the buffer is empty.
     pointer back() noexcept {
-        return empty() ? nullptr : buffer_ + previous_index(tail_);
+        return empty() ? nullptr : _buffer + previous_index(_tail);
     }
 
     /// @brief Returns a const pointer to the last element.
     const_pointer back() const noexcept {
-        return empty() ? nullptr : buffer_ + previous_index(tail_);
+        return empty() ? nullptr : _buffer + previous_index(_tail);
     }
 
     /// @brief Returns the number of stored elements.
     size_type size() const noexcept {
-        return size_;
+        return _size;
     }
 
     /// @brief Returns the maximum number of elements.
     size_type capacity() const noexcept {
-        return capacity_;
+        return _capacity;
     }
 
     /// @brief Returns the remaining available capacity.
     size_type available() const noexcept {
-        return capacity_ - size_;
+        return _capacity - _size;
     }
 
     /// @brief Checks whether the buffer is empty.
     bool empty() const noexcept {
-        return size_ == 0;
+        return _size == 0;
     }
 
     /// @brief Checks whether the buffer is full.
     bool full() const noexcept {
-        return size_ == capacity_;
+        return _size == _capacity;
     }
 
     /// @brief Destroys all stored elements.
@@ -171,8 +171,8 @@ public:
         while(!empty()) {
             destroy_front();
         }
-        head_ = 0;
-        tail_ = 0;
+        _head = 0;
+        _tail = 0;
     }
 
 private:
@@ -192,29 +192,29 @@ private:
     /// @brief Advances an index with wraparound.
     size_type next_index(size_type index) const noexcept {
         ++index;
-        return index == capacity_ ? 0 : index;
+        return index == _capacity ? 0 : index;
     }
 
     /// @brief Moves an index backward with wraparound.
     size_type previous_index(size_type index) const noexcept {
-        return index == 0 ? capacity_ - 1 : index - 1;
+        return index == 0 ? _capacity - 1 : index - 1;
     }
 
     /// @brief Destroys the first element.
     /// @pre The buffer must not be empty.
     void destroy_front() {
-        allocator_traits::destroy(allocator_, buffer_ + head_);
-        head_ = next_index(head_);
-        --size_;
+        allocator_traits::destroy(_allocator, _buffer + _head);
+        _head = next_index(_head);
+        --_size;
     }
 
 private:
-    allocator_type  allocator_;
-    const size_type capacity_;
-    pointer const   buffer_;
-    size_type       head_ = 0;
-    size_type       tail_ = 0;
-    size_type       size_ = 0;
+    allocator_type  _allocator;
+    const size_type _capacity;
+    pointer const   _buffer;
+    size_type       _head = 0;
+    size_type       _tail = 0;
+    size_type       _size = 0;
 };
 
 }  // namespace aurson_sdk

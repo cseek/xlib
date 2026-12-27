@@ -20,7 +20,11 @@ make clean
 
 # Usage
 
+Use `-h` or `--help` to display help without initializing the camera updater.
+
 ```bash
-ls ./bin
 ./bin/aurson_updater_sdk_example --help
 ```
+
+Running the example without arguments attempts a camera update using `/tmp/package/example.zip`.
+Check the target camera and package first. Unsupported arguments exit with an error.

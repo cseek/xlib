@@ -40,14 +40,14 @@ public:
     using size_type  = std::size_t;
 
     explicit SafeQueue(size_type capacity)
-        : buffer_(capacity) {
+        : _buffer(capacity) {
     }
 
     ~SafeQueue() {
         close();
-        std::unique_lock<std::mutex> lock(mutex_);
-        not_empty_.wait(lock, [this] {
-            return waiting_consumers_ == 0;
+        std::unique_lock<std::mutex> lock(_mutex);
+        _not_empty.wait(lock, [this] {
+            return _waiting_consumers == 0;
         });
     }
 
@@ -67,30 +67,30 @@ public:
     template <typename... Args>
     bool emplace(Args &&...args) {
         {
-            std::lock_guard<std::mutex> lock(mutex_);
+            std::lock_guard<std::mutex> lock(_mutex);
 
-            if(closed_) {
+            if(_closed) {
                 return false;
             }
 
-            if(!buffer_.emplace(
+            if(!_buffer.emplace(
                    std::forward<Args>(args)...)) {
                 return false;
             }
         }
 
-        not_empty_.notify_one();
+        _not_empty.notify_one();
 
         return true;
     }
 
     bool pop(T &value) {
-        std::unique_lock<std::mutex> lock(mutex_);
+        std::unique_lock<std::mutex> lock(_mutex);
 
-        if(!closed_ && buffer_.empty()) {
+        if(!_closed && _buffer.empty()) {
             WaitGuard guard(*this);
-            not_empty_.wait(lock, [this] {
-                return closed_ || !buffer_.empty();
+            _not_empty.wait(lock, [this] {
+                return _closed || !_buffer.empty();
             });
         }
 
@@ -98,7 +98,7 @@ public:
     }
 
     bool try_pop(T &value) {
-        std::lock_guard<std::mutex> lock(mutex_);
+        std::lock_guard<std::mutex> lock(_mutex);
 
         return pop_unlocked(value);
     }
@@ -107,12 +107,12 @@ public:
     bool try_pop_timeout(
         T                                        &value,
         const std::chrono::duration<Rep, Period> &timeout) {
-        std::unique_lock<std::mutex> lock(mutex_);
+        std::unique_lock<std::mutex> lock(_mutex);
 
-        if(!closed_ && buffer_.empty()) {
+        if(!_closed && _buffer.empty()) {
             WaitGuard guard(*this);
-            if(!not_empty_.wait_for(lock, timeout, [this] {
-                   return closed_ || !buffer_.empty();
+            if(!_not_empty.wait_for(lock, timeout, [this] {
+                   return _closed || !_buffer.empty();
                })) {
                 return false;
             }
@@ -130,52 +130,52 @@ public:
     }
 
     size_type size() const {
-        std::lock_guard<std::mutex> lock(mutex_);
-        return buffer_.size();
+        std::lock_guard<std::mutex> lock(_mutex);
+        return _buffer.size();
     }
 
     size_type capacity() const noexcept {
-        return buffer_.capacity();
+        return _buffer.capacity();
     }
 
     size_type available() const {
-        std::lock_guard<std::mutex> lock(mutex_);
-        return buffer_.available();
+        std::lock_guard<std::mutex> lock(_mutex);
+        return _buffer.available();
     }
 
     bool empty() const {
-        std::lock_guard<std::mutex> lock(mutex_);
-        return buffer_.empty();
+        std::lock_guard<std::mutex> lock(_mutex);
+        return _buffer.empty();
     }
 
     bool full() const {
-        std::lock_guard<std::mutex> lock(mutex_);
-        return buffer_.full();
+        std::lock_guard<std::mutex> lock(_mutex);
+        return _buffer.full();
     }
 
     void clear() {
-        std::lock_guard<std::mutex> lock(mutex_);
-        buffer_.clear();
+        std::lock_guard<std::mutex> lock(_mutex);
+        _buffer.clear();
     }
 
     void close() {
         {
-            std::lock_guard<std::mutex> lock(mutex_);
-            closed_ = true;
+            std::lock_guard<std::mutex> lock(_mutex);
+            _closed = true;
         }
 
-        not_empty_.notify_all();
+        _not_empty.notify_all();
     }
 
     bool closed() const {
-        std::lock_guard<std::mutex> lock(mutex_);
-        return closed_;
+        std::lock_guard<std::mutex> lock(_mutex);
+        return _closed;
     }
 
     /// @brief Returns a snapshot of the number of consumers waiting for data.
     size_type waiting_consumers() const {
-        std::lock_guard<std::mutex> lock(mutex_);
-        return waiting_consumers_;
+        std::lock_guard<std::mutex> lock(_mutex);
+        return _waiting_consumers;
     }
 
 private:
@@ -183,13 +183,13 @@ private:
     // cannot reacquire that lock until the consumer finishes accessing the queue.
     class WaitGuard {
     public:
-        explicit WaitGuard(SafeQueue &queue) : queue_(queue) {
-            ++queue_.waiting_consumers_;
+        explicit WaitGuard(SafeQueue &queue) : _queue(queue) {
+            ++_queue._waiting_consumers;
         }
 
         ~WaitGuard() {
-            if(--queue_.waiting_consumers_ == 0 && queue_.closed_) {
-                queue_.not_empty_.notify_all();
+            if(--_queue._waiting_consumers == 0 && _queue._closed) {
+                _queue._not_empty.notify_all();
             }
         }
 
@@ -197,24 +197,24 @@ private:
         WaitGuard &operator=(const WaitGuard &) = delete;
 
     private:
-        SafeQueue &queue_;
+        SafeQueue &_queue;
     };
 
     bool pop_unlocked(T &value) {
         try {
-            return buffer_.pop(value);
+            return _buffer.pop(value);
         } catch(...) {
-            not_empty_.notify_one();
+            _not_empty.notify_one();
             throw;
         }
     }
 
 private:
-    RingBuffer<T>           buffer_;
-    mutable std::mutex      mutex_;
-    std::condition_variable not_empty_;
-    size_type               waiting_consumers_ = 0;
-    bool                    closed_            = false;
+    RingBuffer<T>           _buffer;
+    mutable std::mutex      _mutex;
+    std::condition_variable _not_empty;
+    size_type               _waiting_consumers = 0;
+    bool                    _closed            = false;
 };
 
 }  // namespace aurson_sdk
