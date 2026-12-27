@@ -2,7 +2,7 @@
  * @Author: 熊昱卿(Aurson) jassimxiong@gmail.com
  * @Date: 2025-09-14 17:33:37
  * @LastEditors: 熊昱卿(Aurson) jassimxiong@gmail.com
- * @LastEditTime: 2026-12-26 23:18:30
+ * @LastEditTime: 2026-12-27 19:30:36
  * @Description:
  * Copyright (c) 2025 by Aurson, All Rights Reserved.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -43,6 +43,7 @@ int main() {
     config.callback.log_callback           = log_callback;
     config.callback.error_callback         = error_callback;
     config.callback.context                = NULL;  /// If you want to pass user-defined data to the callbacks, you can set this pointer to your data
+
     /// Create an updater instance for the Camera module
     updater = aurson_updater_sdk_create_updater(&config);
     if(!updater) {

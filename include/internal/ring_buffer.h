@@ -24,6 +24,7 @@
 #include <cstddef>
 #include <memory>
 #include <stdexcept>
+#include <type_traits>
 #include <utility>
 
 namespace aurson_sdk {
@@ -89,13 +90,21 @@ public:
         return true;
     }
 
-    /// @brief Moves the first element into the output object.
+    /// @brief Moves the first element if assignment is noexcept, otherwise copies it.
+    /// @note If copy assignment throws, the element stays queued. The output may change.
     /// @return False if the buffer is empty.
     bool pop(T &value) {
         if(empty()) {
             return false;
         }
-        value = std::move(buffer_[head_]);
+        if constexpr(std::is_nothrow_move_assignable_v<T>) {
+            value = std::move(buffer_[head_]);
+        } else if constexpr(std::is_copy_assignable_v<T>) {
+            value = std::as_const(buffer_[head_]);
+        } else {
+            static_assert(std::is_copy_assignable_v<T>,
+                          "pop(T&) requires noexcept move assignment or copy assignment");
+        }
         destroy_front();
         return true;
     }

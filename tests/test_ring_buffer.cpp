@@ -217,6 +217,45 @@ TEST_SUITE("TestRingBuffer") {
         CHECK(*result == 100);
     }
 
+    TEST_CASE("TestRingBuffer::RetryAfterAssignmentFailure") {
+        struct Message {
+            int  id;
+            bool fail_copy = false;
+
+            explicit Message(int id) : id(id) {
+            }
+
+            Message &operator=(Message &&other) {
+                other.id = -1;
+                throw std::runtime_error("destructive move");
+            }
+
+            Message &operator=(const Message &other) {
+                if(fail_copy) {
+                    throw std::runtime_error("copy failed");
+                }
+                id = other.id;
+                return *this;
+            }
+        };
+
+        RingBuffer<Message> buffer(2);
+        REQUIRE(buffer.emplace(10));
+        REQUIRE(buffer.emplace(20));
+        Message output(0);
+        output.fail_copy = true;
+        CHECK_THROWS_AS(buffer.pop(output), std::runtime_error);
+        REQUIRE(buffer.size() == 2);
+        CHECK(buffer.front()->id == 10);
+
+        output.fail_copy = false;
+        REQUIRE(buffer.pop(output));
+        CHECK(output.id == 10);
+        REQUIRE(buffer.pop(output));
+        CHECK(output.id == 20);
+        CHECK(buffer.empty());
+    }
+
     TEST_CASE("TestRingBuffer::ObjectLifetime") {
         struct Object {
             int &alive;

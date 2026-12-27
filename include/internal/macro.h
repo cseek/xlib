@@ -22,6 +22,7 @@
 #define INTERNAL_MACRO_H
 
 #include <cstdio>
+#include <utility>
 
 /// @brief Returns from the current function if the condition is false.
 /// @param condition The condition to evaluate.
@@ -46,14 +47,14 @@
         }                                                                    \
     } while(0)
 
-/// @brief Invokes a callback if it is not null.
+/// @brief Evaluates the callback once and evaluates arguments only if it is set.
 /// @param callback The callback function to invoke.
 /// @param ... The arguments to pass to the callback.
-#define INVOKE_IF_NOT_NULL(callback, ...) \
-    do {                                  \
-        if(callback) {                    \
-            callback(__VA_ARGS__);        \
-        }                                 \
+#define INVOKE_IF_NOT_NULL(callback, ...)                                                    \
+    do {                                                                                     \
+        if(auto &&aurson_sdk_callback_ = (callback)) {                                       \
+            std::forward<decltype(aurson_sdk_callback_)>(aurson_sdk_callback_)(__VA_ARGS__); \
+        }                                                                                    \
     } while(0)
 
 /// @brief Invokes a callback and returns an error code if the condition is false.

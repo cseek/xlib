@@ -2,7 +2,7 @@
  * @Author: 熊昱卿(Aurson) jassimxiong@gmail.com
  * @Date: 2025-09-14 17:33:37
  * @LastEditors: 熊昱卿(Aurson) jassimxiong@gmail.com
- * @LastEditTime: 2026-12-27 11:14:16
+ * @LastEditTime: 2026-12-27 19:27:56
  * @Description:
  * Copyright (c) 2025 by Aurson, All Rights Reserved.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -37,7 +37,6 @@ public:
         deinit();
     }
     bool init() override {
-        _logger->info("Init {}{}", "camra", 1);
         return true;
     }
     bool get_module_info(AursonUpdaterSdkModuleInfo *module_info) override {

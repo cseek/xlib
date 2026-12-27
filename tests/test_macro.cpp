@@ -86,6 +86,31 @@ TEST_SUITE("TestMacro") {
         }
     }
 
+    TEST_CASE("TestMacro::CallbackExpressionEvaluatedOnce") {
+        int  lookups      = 0;
+        int  result       = 0;
+        auto get_callback = [&]() -> std::function<void(int)> {
+            ++lookups;
+            return [&](int value) {
+                result += value;
+            };
+        };
+
+        INVOKE_IF_NOT_NULL(get_callback(), 2);
+        CHECK(lookups == 1);
+        CHECK(result == 2);
+
+        auto check = [&](bool ok) {
+            CALLBACK_RETURN_IF_FALSE(ok, -1, get_callback(), 3);
+            return 0;
+        };
+        CHECK(check(true) == 0);
+        CHECK(lookups == 1);
+        CHECK(check(false) == -1);
+        CHECK(lookups == 2);
+        CHECK(result == 5);
+    }
+
     TEST_CASE("TestMacro::CALLBACK_RETURN_IF_FALSE") {
         int callback_count = 0;
         int callback_value = 0;

@@ -30,6 +30,9 @@
 namespace aurson_sdk {
 /// @brief Fixed-capacity thread-safe MPMC queue.
 /// @tparam T The element type.
+/// @note For worker loops, call close() and join all workers before destruction.
+///       Destruction wakes consumers already waiting in pop or try_pop_timeout.
+///       The owner must prevent new calls and finish all other operations first.
 template <typename T>
 class SafeQueue {
 public:
@@ -40,7 +43,14 @@ public:
         : buffer_(capacity) {
     }
 
-    ~SafeQueue()                            = default;
+    ~SafeQueue() {
+        close();
+        std::unique_lock<std::mutex> lock(mutex_);
+        not_empty_.wait(lock, [this] {
+            return waiting_consumers_ == 0;
+        });
+    }
+
     SafeQueue(const SafeQueue &)            = delete;
     SafeQueue &operator=(const SafeQueue &) = delete;
     SafeQueue(SafeQueue &&)                 = delete;
@@ -77,9 +87,12 @@ public:
     bool pop(T &value) {
         std::unique_lock<std::mutex> lock(mutex_);
 
-        not_empty_.wait(lock, [this] {
-            return closed_ || !buffer_.empty();
-        });
+        if(!closed_ && buffer_.empty()) {
+            WaitGuard guard(*this);
+            not_empty_.wait(lock, [this] {
+                return closed_ || !buffer_.empty();
+            });
+        }
 
         return pop_unlocked(value);
     }
@@ -96,10 +109,13 @@ public:
         const std::chrono::duration<Rep, Period> &timeout) {
         std::unique_lock<std::mutex> lock(mutex_);
 
-        if(!not_empty_.wait_for(lock, timeout, [this] {
-               return closed_ || !buffer_.empty();
-           })) {
-            return false;
+        if(!closed_ && buffer_.empty()) {
+            WaitGuard guard(*this);
+            if(!not_empty_.wait_for(lock, timeout, [this] {
+                   return closed_ || !buffer_.empty();
+               })) {
+                return false;
+            }
         }
 
         return pop_unlocked(value);
@@ -156,7 +172,34 @@ public:
         return closed_;
     }
 
+    /// @brief Returns a snapshot of the number of consumers waiting for data.
+    size_type waiting_consumers() const {
+        std::lock_guard<std::mutex> lock(mutex_);
+        return waiting_consumers_;
+    }
+
 private:
+    // Both changes to the count occur under the consumer's lock. The destructor
+    // cannot reacquire that lock until the consumer finishes accessing the queue.
+    class WaitGuard {
+    public:
+        explicit WaitGuard(SafeQueue &queue) : queue_(queue) {
+            ++queue_.waiting_consumers_;
+        }
+
+        ~WaitGuard() {
+            if(--queue_.waiting_consumers_ == 0 && queue_.closed_) {
+                queue_.not_empty_.notify_all();
+            }
+        }
+
+        WaitGuard(const WaitGuard &)            = delete;
+        WaitGuard &operator=(const WaitGuard &) = delete;
+
+    private:
+        SafeQueue &queue_;
+    };
+
     bool pop_unlocked(T &value) {
         try {
             return buffer_.pop(value);
@@ -170,7 +213,8 @@ private:
     RingBuffer<T>           buffer_;
     mutable std::mutex      mutex_;
     std::condition_variable not_empty_;
-    bool                    closed_ = false;
+    size_type               waiting_consumers_ = 0;
+    bool                    closed_            = false;
 };
 
 }  // namespace aurson_sdk

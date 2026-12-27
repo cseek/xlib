@@ -128,6 +128,7 @@ TEST_SUITE("TestSafeQueue") {
         SUBCASE("Queue is empty") {
             CHECK_FALSE(queue.try_pop_timeout(value, 50));
             CHECK(value == -1);
+            CHECK(queue.waiting_consumers() == 0);
         }
 
         SUBCASE("Queue contains data") {
@@ -203,6 +204,33 @@ TEST_SUITE("TestSafeQueue") {
         queue.close();
 
         CHECK_FALSE(future.get());
+    }
+
+    TEST_CASE("TestSafeQueue::DestructionWakesWaitingConsumers") {
+        using namespace std::chrono_literals;
+        auto queue    = std::make_unique<SafeQueue<int>>(1);
+        auto blocking = std::async(std::launch::async, [ptr = queue.get()] {
+            int value = 0;
+            return ptr->pop(value);
+        });
+        auto timed    = std::async(std::launch::async, [ptr = queue.get()] {
+            int value = 0;
+            return ptr->try_pop_timeout(value, 30s);
+        });
+
+        // Only release the owner once both one-shot calls have entered the wait.
+        const auto deadline = std::chrono::steady_clock::now() + 5s;
+        while(queue->waiting_consumers() != 2 && std::chrono::steady_clock::now() < deadline) {
+            std::this_thread::yield();
+        }
+        if(queue->waiting_consumers() != 2) {
+            queue->close();
+            FAIL("Consumers did not enter the wait in time");
+        }
+
+        queue.reset();
+        CHECK_FALSE(blocking.get());
+        CHECK_FALSE(timed.get());
     }
 
     TEST_CASE("TestSafeQueue::MoveOnlyType") {
