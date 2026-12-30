@@ -3,7 +3,7 @@
  * @Author: 熊昱卿(Aurson) jassimxiong@gmail.com
  * @Date: 2025-09-14 17:33:37
  * @LastEditors: 熊昱卿(Aurson) jassimxiong@gmail.com
- * @LastEditTime: 2026-12-27 11:11:56
+ * @LastEditTime: 2026-12-30 09:39:57
  * @Description:
  * Copyright (c) 2025 by Aurson, All Rights Reserved.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -21,7 +21,7 @@
 #ifndef INTERNAL_LOGGER_H
 #define INTERNAL_LOGGER_H
 
-#include "aurson_updater_sdk_api.h"
+#include "aurson_updater_sdk.h"
 #include "fmt/format.h"
 #include <cstdint>
 #include <limits>
@@ -32,8 +32,8 @@ class Logger {
 public:
     explicit Logger(
         // clang-format off
-        AursonUpdaterSdkLogLevel log_level,
-        decltype(AursonUpdaterSdkCallback::log_callback) log_callback = nullptr,
+        AursonUpdaterLogLevel log_level,
+        decltype(AursonUpdaterCallback::log_callback) log_callback = nullptr,
         void *context = nullptr) noexcept
         // clang-format on
         : _log_level(log_level),
@@ -45,31 +45,31 @@ public:
 
     template <typename... Args>
     void info(fmt::format_string<Args...> format, Args &&...args) const noexcept {
-        log(AursonUpdaterSdkLogLevelInfo, format, std::forward<Args>(args)...);
+        log(AursonUpdaterLogLevelInfo, format, std::forward<Args>(args)...);
     }
 
     template <typename... Args>
     void debug(fmt::format_string<Args...> format, Args &&...args) const noexcept {
-        log(AursonUpdaterSdkLogLevelDebug, format, std::forward<Args>(args)...);
+        log(AursonUpdaterLogLevelDebug, format, std::forward<Args>(args)...);
     }
 
     template <typename... Args>
     void warn(fmt::format_string<Args...> format, Args &&...args) const noexcept {
-        log(AursonUpdaterSdkLogLevelWarn, format, std::forward<Args>(args)...);
+        log(AursonUpdaterLogLevelWarn, format, std::forward<Args>(args)...);
     }
 
     template <typename... Args>
     void error(fmt::format_string<Args...> format, Args &&...args) const noexcept {
-        log(AursonUpdaterSdkLogLevelError, format, std::forward<Args>(args)...);
+        log(AursonUpdaterLogLevelError, format, std::forward<Args>(args)...);
     }
 
 private:
     template <typename... Args>
     void log(
-        AursonUpdaterSdkLogLevel    level,
+        AursonUpdaterLogLevel       level,
         fmt::format_string<Args...> format,
         Args &&...args) const noexcept {
-        if(_log_callback == nullptr || _log_level == AursonUpdaterSdkLogLevelOff || level > _log_level) {
+        if(_log_callback == nullptr || _log_level == AursonUpdaterLogLevelOff || level > _log_level) {
             return;
         }
         try {
@@ -87,9 +87,9 @@ private:
     }
 
 private:
-    AursonUpdaterSdkLogLevel                         _log_level;
-    decltype(AursonUpdaterSdkCallback::log_callback) _log_callback;
-    void                                            *_context;
+    AursonUpdaterLogLevel                         _log_level;
+    decltype(AursonUpdaterCallback::log_callback) _log_callback;
+    void                                         *_context;
 };
 
 }  // namespace aurson_sdk

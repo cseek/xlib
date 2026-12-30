@@ -2,7 +2,7 @@
  * @Author: 熊昱卿(Aurson) jassimxiong@gmail.com
  * @Date: 2025-09-14 17:33:37
  * @LastEditors: 熊昱卿(Aurson) jassimxiong@gmail.com
- * @LastEditTime: 2026-12-27 23:02:40
+ * @LastEditTime: 2026-12-30 09:38:26
  * @Description:
  * Copyright (c) 2025 by Aurson, All Rights Reserved.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -31,22 +31,22 @@ public:
     ~GnssUpdater() noexcept override {
         deinit();
     }
-    auto init() -> AursonUpdaterSdkErrCode override {
-        return AursonUpdaterSdkErrCodeSuccess;
+    auto init() -> AursonUpdaterErrCode override {
+        return AursonUpdaterErrCodeSuccess;
     }
-    auto get_module_info(AursonUpdaterSdkModuleInfo *module_info) -> AursonUpdaterSdkErrCode override {
+    auto get_mod_info(AursonUpdaterModInfo *module_info) -> AursonUpdaterErrCode override {
         copy_string_truncated(module_info->version, "0.3.0");
         copy_string_truncated(module_info->sn, "GNSS123456789");
-        return AursonUpdaterSdkErrCodeSuccess;
+        return AursonUpdaterErrCodeSuccess;
     }
-    auto update(const char *package) -> AursonUpdaterSdkErrCode override {
-        return AursonUpdaterSdkErrCodeSuccess;
+    auto update(const char *package) -> AursonUpdaterErrCode override {
+        return AursonUpdaterErrCodeSuccess;
     }
-    auto cancel_update() -> AursonUpdaterSdkErrCode override {
-        return AursonUpdaterSdkErrCodeSuccess;
+    auto cancel_update() -> AursonUpdaterErrCode override {
+        return AursonUpdaterErrCodeSuccess;
     }
-    auto deinit() noexcept -> AursonUpdaterSdkErrCode override {
-        return AursonUpdaterSdkErrCodeSuccess;
+    auto deinit() noexcept -> AursonUpdaterErrCode override {
+        return AursonUpdaterErrCodeSuccess;
     }
 };
 }  // namespace aurson_sdk
