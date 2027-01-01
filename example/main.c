@@ -2,7 +2,7 @@
  * @Author: 熊昱卿(Aurson) jassimxiong@gmail.com
  * @Date: 2025-09-14 17:33:37
  * @LastEditors: 熊昱卿(Aurson) jassimxiong@gmail.com
- * @LastEditTime: 2027-01-01 20:59:11
+ * @LastEditTime: 2027-01-01 21:04:09
  * @Description:
  * Copyright (c) 2025 by Aurson, All Rights Reserved.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -75,7 +75,7 @@ int main() {
     AursonUpdater       *updater       = NULL;
     AursonUpdaterErrCode result        = AursonUpdaterErrCodeSuccess;
     AursonUpdaterSdkInfo sdk_info      = {0};
-    AursonUpdaterModInfo module_info   = {0};
+    AursonUpdaterModInfo mod_info      = {0};
     AursonUpdaterConfig  config        = {0};
     config.struct_size                 = sizeof(config);
     config.mod_type                    = AursonUpdaterModTypeGnss;
@@ -103,7 +103,7 @@ int main() {
         goto exit;
     }
     /// Retrieve module information
-    result = updater->get_mod_info(updater, &module_info);
+    result = updater->get_mod_info(updater, &mod_info);
     if(result != AursonUpdaterErrCodeSuccess) {
         fprintf(stderr, "Failed to get module info: %s\n", error_code_to_string(result));
         goto exit;
@@ -112,8 +112,8 @@ int main() {
     printf("SDK Version   : %s\n", sdk_info.version);
     printf("SDK Build Date: %s\n", sdk_info.build_date);
     printf("SDK Git Hash  : %s\n", sdk_info.git_hash);
-    printf("Module Version: %s\n", module_info.version);
-    printf("Module SN     : %s\n", module_info.sn);
+    printf("Mod Version   : %s\n", mod_info.version);
+    printf("Mod SN        : %s\n", mod_info.sn);
     /// Update the module with a specified package
     result = updater->update(updater, firmware_path);
     if(result != AursonUpdaterErrCodeSuccess) {
