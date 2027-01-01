@@ -2,7 +2,7 @@
  * @Author: 熊昱卿(Aurson) jassimxiong@gmail.com
  * @Date: 2025-09-14 17:33:37
  * @LastEditors: 熊昱卿(Aurson) jassimxiong@gmail.com
- * @LastEditTime: 2026-12-30 09:37:36
+ * @LastEditTime: 2026-12-31 10:12:35
  * @Description:
  * Copyright (c) 2025 by Aurson, All Rights Reserved.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -22,6 +22,7 @@
 
 #include "internal/iupdater.h"
 #include "internal/string.h"
+#include <mutex>
 
 namespace aurson_sdk {
 class CameraUpdater : public IUpdater {
@@ -32,6 +33,8 @@ public:
         deinit();
     }
     auto init() -> AursonUpdaterErrCode override {
+        std::lock_guard<std::recursive_mutex> lock(_life_cycle_mutex);
+        deinit();
         return AursonUpdaterErrCodeSuccess;
     }
     auto get_mod_info(AursonUpdaterModInfo *module_info) -> AursonUpdaterErrCode override {
@@ -46,8 +49,12 @@ public:
         return AursonUpdaterErrCodeSuccess;
     }
     auto deinit() noexcept -> AursonUpdaterErrCode override {
+        std::lock_guard<std::recursive_mutex> lock(_life_cycle_mutex);
         return AursonUpdaterErrCodeSuccess;
     }
+
+private:
+    std::recursive_mutex _life_cycle_mutex;
 };
 }  // namespace aurson_sdk
 

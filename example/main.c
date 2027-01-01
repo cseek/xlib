@@ -2,7 +2,7 @@
  * @Author: 熊昱卿(Aurson) jassimxiong@gmail.com
  * @Date: 2025-09-14 17:33:37
  * @LastEditors: 熊昱卿(Aurson) jassimxiong@gmail.com
- * @LastEditTime: 2026-12-30 09:45:37
+ * @LastEditTime: 2027-01-01 20:59:11
  * @Description:
  * Copyright (c) 2025 by Aurson, All Rights Reserved.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -22,6 +22,23 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+static const char *log_level_to_string(AursonUpdaterLogLevel level) {
+    switch(level) {
+    case AursonUpdaterLogLevelOff:
+        return "AursonUpdaterLogLevelOff";
+    case AursonUpdaterLogLevelDebug:
+        return "AursonUpdaterLogLevelDebug";
+    case AursonUpdaterLogLevelInfo:
+        return "AursonUpdaterLogLevelInfo";
+    case AursonUpdaterLogLevelWarn:
+        return "AursonUpdaterLogLevelWarn";
+    case AursonUpdaterLogLevelError:
+        return "AursonUpdaterLogLevelError";
+    default:
+        break;
+    }
+}
+
 static const char *error_code_to_string(AursonUpdaterErrCode code) {
     switch(code) {
     case AursonUpdaterErrCodeSuccess:
@@ -39,6 +56,10 @@ static const char *error_code_to_string(AursonUpdaterErrCode code) {
     }
 }
 
+static int min(int a, int b) {
+    return (a < b) ? a : b;
+}
+
 static void progress_callback(void *context, float progress) {
     (void)context;
     printf("[PROGRESS]: %.2f%%\n", progress * 100);
@@ -46,8 +67,7 @@ static void progress_callback(void *context, float progress) {
 
 static void log_callback(void *context, AursonUpdaterLogLevel level, const char *message, uint32_t message_len) {
     (void)context;
-    const int precision = message_len > INT_MAX ? INT_MAX : (int)message_len;
-    printf("[LEVEL][%d]: %.*s\n", (int)level, precision, message);
+    printf("[%s][%d]: %.*s\n", log_level_to_string(level), min(message_len, (uint32_t)INT_MAX), message);
 }
 
 int main() {
